@@ -8,12 +8,18 @@ import type { Member } from '../domain/types';
 import { speak } from '../services/speech';
 import { useStore } from '../state/store';
 import { colors } from '../theme';
+import { quickReplies } from '../domain/pushRules';
 import { Btn, Card, SpeakButton, T } from './ui';
 
 export function ParentInbox({ m }: { m: Member }) {
-  const { data, now, markMessageSeen } = useStore();
+  const { data, now, markMessageSeen, replyToChildren } = useStore();
   const call = m.call.toLowerCase();
-  const unseen = (data.messages ?? []).filter((x) => x.memberId === m.id && !x.seenAt).sort((a, b) => a.at.localeCompare(b.at));
+  const msgs = (data.messages ?? []).filter((x) => x.memberId === m.id);
+  const unseen = msgs.filter((x) => !x.fromParent && !x.seenAt).sort((a, b) => a.at.localeCompare(b.at));
+  // Lời nhắn vừa xem (trong 2 giờ) mà bố mẹ chưa trả lời: hiện các câu trả lời bấm một lần.
+  const lastSeen = msgs.filter((x) => !x.fromParent && x.seenAt).sort((a, b) => (a.seenAt ?? '').localeCompare(b.seenAt ?? '')).pop();
+  const replied = lastSeen && msgs.some((x) => x.fromParent && x.at > (lastSeen.seenAt ?? ''));
+  const askReply = !unseen.length && lastSeen && !replied && now.getTime() - new Date(lastSeen.seenAt ?? 0).getTime() < 2 * 3600_000;
   const acked = [...data.sosEvents]
     .reverse()
     .find((e) => e.memberId === m.id && !e.cancelled && e.ackBy && dateKey(new Date(e.at)) === dateKey(now));
@@ -46,11 +52,28 @@ export function ParentInbox({ m }: { m: Member }) {
           </T>
           <T size={28} weight="700">“{x.text}”</T>
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <SpeakButton text={`${m.self} ${x.from} nhắn ${call}: ${x.text}`} label="🔊 Đọc lại" />
+            <SpeakButton text={`${m.self} ${x.from} nhắn ${call}: ${x.text}`} label="Đọc lại" />
           </View>
           <Btn label="Đã xem" height={64} size={22} onPress={() => markMessageSeen(x.id)} />
         </Card>
       ))}
+      {askReply && lastSeen && (
+        <Card style={{ gap: 10 }}>
+          <T size={19} weight="700">Trả lời {m.self.toLowerCase()} {lastSeen.from}:</T>
+          <QuickReplies m={m} onPick={(t) => replyToChildren(m.id, t)} />
+        </Card>
+      )}
     </>
+  );
+}
+
+/** Các câu bố mẹ bấm để nhắn các con. Nút to, mỗi câu một dòng. */
+export function QuickReplies({ m, onPick }: { m: Member; onPick: (text: string) => void }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {quickReplies(m).map((t) => (
+        <Btn key={t} variant="secondary" label={t} height={60} size={20} onPress={() => onPick(t)} />
+      ))}
+    </View>
   );
 }

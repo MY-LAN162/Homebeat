@@ -189,6 +189,52 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 1. **Miễn phí, làm trước:** Expo (build file cài Android, 30 lần/tháng miễn phí) → Firebase gói Spark (đồng bộ 2 máy, đưa trang web lên `*.web.app`) → thử trên điện thoại thật, sửa lỗi.
 2. **Tốn phí, làm cuối cùng:** Google Play Console (25 USD, một lần: thanh toán, mã giới thiệu, lên Google Play) · Apple Developer (99 USD/năm: bản iPhone) · Firebase Blaze (trả theo dùng: Cloud Functions báo đúng giờ hơn, kiểm tra hóa đơn) · tên miền riêng (vd antam.vn) · xin Apple quyền "Critical Alerts" cho SOS (đi kèm Apple Developer).
 
+## Dễ dùng hơn và chức năng mới (25/12/2026)
+
+Ba người rà soát chạy song song: giao diện và dễ dùng, ngôn ngữ và giọng đọc, chức năng đã nối chưa. Đã sửa:
+
+**An toàn**
+- **Đau ngực / khó thở** (màn "Kể con nghe"): báo **gấp** cho các con, kể cả khi bố chọn "khỏe". Máy bố hiện màn hình đỏ có nút "Gọi 115" và "Gọi con".
+- **Huyết áp**: số mặc định là lần đo trước, nên phải chỉnh số trên hoặc số dưới thì mới lưu được. Không còn lỡ gửi lại số cũ.
+- **Thuốc đến giờ / trễ**: thẻ thuốc lên đầu trang chủ bố mẹ, nền cam, ghi "Đã trễ 1 giờ 30 phút".
+
+**Giọng đọc** (`src/services/speech.ts`, `src/domain/spoken.ts`)
+- Chọn giọng tiếng Việt có sẵn trên máy, ưu tiên giọng chất lượng cao.
+- Trước khi đọc, đổi chữ cho tự nhiên: "07:30" → "7 giờ rưỡi sáng", "30/9" → "ngày 30 tháng 9", "140/90" → "140 trên 90", "5mg" → "5 mi-li-gam", "1/2 viên" → "nửa viên", "BV" → "bệnh viện". Bỏ biểu tượng cảm xúc và dấu "·".
+- Nút Đọc to bấm lần nữa thì dừng, và tự dừng khi rời màn hình.
+- Màn hình SOS tự đọc khi mở, và đọc trước khi mở cuộc gọi.
+- Màn hình thuốc: tự đọc và nút Đọc to dùng cùng một câu, gồm cả công dụng thuốc và tên nút "Bố đã uống".
+- Đã thêm nút đọc ở màn hình chưa đến giờ uống.
+
+**Câu chữ**
+- Lời chào: "Con chào bố, chúc bố buổi sáng vui khỏe" (con không gọi tên bố mẹ).
+- "Giữ máy" (dễ hiểu nhầm là giữ máy điện thoại) đổi thành "để điện thoại bên cạnh". "Vì sao bố chưa uống" đổi thành "Bố chưa uống được thuốc lúc… ạ?".
+- Tin nhắn SMS SOS: "cần giúp gấp… Gọi lại ngay".
+- Sửa câu trong hướng dẫn, huyết áp, thông báo trễ thuốc, mất tín hiệu, tóm tắt (đúng khi là ông bà).
+
+**Dễ nhìn, dễ bấm**
+- Viền ô / nút chưa chọn `#8C857A` đạt tương phản 3:1; màu cam `#9A4409` đạt 4,5:1 khi làm chữ.
+- Nút có khoảng đệm trên dưới, chip cao 48px.
+- Chữ không bị cỡ chữ hệ thống phóng thêm quá 1,3 lần (app đã có cỡ chữ riêng).
+- Nút Đọc to và SOS lớn theo cỡ chữ đã chọn.
+- Thanh tab của con có biểu tượng (`@expo/vector-icons`). Trang dùng thử nhúng sẵn font biểu tượng.
+- Thuốc mẫu có tên thật (Bisoprolol, Atorvastatin) thay cho "[Thuốc…]".
+
+**Chức năng mới**
+- **Bố mẹ nhắn lại các con bằng một nút**:
+  - Câu có sẵn: "Cảm ơn con ❤", "Bố khỏe, con yên tâm", "Gọi cho bố nhé", "Bố cần mua đồ".
+  - Hiện ngay sau khi bố xem lời nhắn, hoặc qua nút "💬 Nhắn các con".
+  - Máy con nhận thông báo; trang chủ con hiện lời bố nhắn hôm nay.
+  - Luật máy chủ: máy bố mẹ chỉ tạo được tin `fromParent` cho chính mình.
+- **Chuỗi ngày uống thuốc đủ**: "❤ 7 ngày liền bố uống thuốc đủ. Giỏi quá!" (`doseStreak`).
+- **Ngày âm lịch** trên trang chủ bố mẹ (`src/domain/lunar.ts`, thuật toán Hồ Ngọc Đức). Đã kiểm tra với Tết 2024–2027 và tháng 6 nhuận năm 2025.
+- **Thẻ y tế** trên máy bố mẹ: hồ sơ sức khỏe, thuốc đang uống, số người nhà, nút gọi. Có hướng dẫn điền "Thông tin khẩn cấp / Thẻ y tế" của điện thoại để người lạ xem được khi máy khóa.
+- **Gửi danh sách thuốc cần mua** (tab Thuốc): thuốc còn ≤ 7 ngày, số viên cần mua cho 30 ngày, gửi qua Zalo.
+- **Máy con nhắc lịch khám của bố mẹ**: tối hôm trước và 2 tiếng trước, ghi ai đưa đi và số câu hỏi đã chuẩn bị. Bấm thông báo mở màn hình chuẩn bị đi khám.
+- **Tóm tắt tuần** tối Chủ nhật trên máy con: % uống thuốc, số ngày báo ổn, huyết áp trung bình. Tính trên máy, không gửi đi đâu.
+- Đã chạy: 137 kiểm thử app, `test:rules` 30/30, `npm run e2e` 54/54.
+- **Cần điện thoại thật** để nghe giọng đọc tiếng Việt và chỉnh tốc độ đọc (hiện để 0,8).
+
 ## Pháp lý và quyền riêng tư (25/12/2026)
 
 - **Bố mẹ tự đồng ý trên máy của mình** (`src/app/parent/consent.tsx`, lời trong `src/domain/consent.ts`).

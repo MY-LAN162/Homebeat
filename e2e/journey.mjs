@@ -239,6 +239,20 @@ p.on('pageerror', (e) => errs.push(e.message));
     await tap('Đã xem', { exact: true }); await p.waitForTimeout(300);
     if (await onScreen('“Bố nhớ uống thuốc nhé”')) throw new Error('lời nhắn vẫn còn sau khi bấm Đã xem');
   });
+  await step('Bố xem xong lời nhắn → bấm một câu trả lời "Cảm ơn con ❤" → câu trả lời biến mất', async () => {
+    await expectScreen(/Trả lời con Hà:/); await tap('Cảm ơn con ❤', { exact: true }); await p.waitForTimeout(300);
+    if (await onScreen(/Trả lời con Hà:/)) throw new Error('vẫn hỏi trả lời sau khi đã trả lời');
+  });
+  await step('Bố › 💬 Nhắn các con › "Bố khỏe, con yên tâm" → Đã nhắn → về trang chủ', async () => {
+    await tap('💬 Nhắn các con', { exact: true }); await expectScreen('Bấm một câu, máy gửi ngay cho các con.');
+    await tap('Bố khỏe, con yên tâm', { exact: true }); await expectScreen('Đã nhắn các con');
+    await tap('Về trang chủ', { exact: true }); await expectScreen('Con ơi, bố ổn');
+  });
+  await step('Bố › Thẻ y tế: dị ứng, nhóm máu, thuốc đang uống › về', async () => {
+    await tap(/Thẻ y tế/); await expectScreen('THẺ Y TẾ'); await expectScreen('Dị ứng thuốc: Penicillin'); await expectScreen(/Đang uống: /);
+    await back(); await expectScreen('Con ơi, bố ổn');
+  });
+  await step('Bố: trang chủ có ngày âm lịch', async () => { await expectScreen(/tháng .* âm lịch$/); });
   await step('Bố › Chữ to hơn › chọn "Cực lớn" › chữ to lên › về trang chủ', async () => {
     await tap(/Đổi cỡ chữ/); await expectScreen('Chọn cỡ chữ');
     await tap('Dùng cỡ Cực lớn', { exact: true }); await expectScreen('✓ Đang dùng');
@@ -282,6 +296,7 @@ p.on('pageerror', (e) => errs.push(e.message));
     await expectScreen(/^13:3\d · Khỏe$/); await expectScreen('2/3 lần');
     if (await onScreen('Bố Hùng chưa uống thuốc 12:00')) throw new Error('vẫn báo bố chưa uống 12:00');
   });
+  await step('Con thấy bố trả lời trên trang chủ', async () => { await expectScreen('“Bố khỏe, con yên tâm”'); });
   await step('Cài đặt có Chính sách quyền riêng tư', async () => { await tab('Gia đình'); await tap('Cài đặt (cảnh báo, cỡ chữ)'); await tap('Chính sách quyền riêng tư'); await expectScreen('1. Chúng tôi thu thập gì'); await back(); await expectScreen('Cỡ chữ trên máy này'); await back(); });
   await step('Tải lại trang ở màn hình con: dữ liệu còn nguyên', async () => { await p.reload(); await expectScreen('2/3 lần', 15000); });
 

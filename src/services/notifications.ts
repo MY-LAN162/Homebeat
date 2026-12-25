@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { medPrompt, tookLabel } from '../domain/address';
 import { LEVEL_CHANNEL, levelOf, SOS_SOUND, type NotifyLevel } from '../domain/levels';
-import { doseReminderPlan, followUps, visitReminders } from '../domain/reminders';
+import { childVisitReminders, doseReminderPlan, followUps, visitReminders } from '../domain/reminders';
 import { pillsText, slotsForDay, type DoseSlot } from '../domain/schedule';
 import type { AppData } from '../domain/types';
 import { isValidTime, toMinutes } from '../domain/time';
@@ -149,6 +149,7 @@ export async function hasPermission(): Promise<boolean> {
  * Gọi lại mỗi khi mở app, đổi lịch thuốc hoặc bấm "Đã uống", nên lần đã uống không bị nhắc lại.
  */
 export async function rescheduleMedReminders(data: AppData): Promise<number> {
+  if (supported && data.role === 'child' && !data.demo) return scheduleChildVisits(data);
   if (!supported || data.role !== 'parent' || !data.currentMemberId) return 0;
   const member = data.members.find((m) => m.id === data.currentMemberId);
   if (!member) return 0;
@@ -207,6 +208,21 @@ export async function rescheduleMedReminders(data: AppData): Promise<number> {
     });
   }
   return slots.length;
+}
+
+/** Máy con: đặt lại nhắc lịch khám của bố mẹ (chỉ đụng tới nhắc của chính nó, mã bắt đầu bằng "child-visit-"). */
+async function scheduleChildVisits(data: AppData): Promise<number> {
+  const old = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(old.filter((n) => n.identifier.startsWith('child-visit-')).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+  const list = childVisitReminders(data, new Date());
+  for (const [i, v] of list.entries()) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `child-visit-${v.appointmentId}-${i}`,
+      content: { title: v.title, body: v.body, data: { kind: 'visit-child', appointmentId: v.appointmentId }, sound: 'default' },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: v.at, channelId: LEVEL_CHANNEL.info },
+    });
+  }
+  return list.length;
 }
 
 /** "Nhắc lại sau 15 phút" */

@@ -13,4 +13,6 @@ export const BG_SIGNAL_KEY = 'homebeat:bg-signal:v1';
 export const BG_SUMMARY_KEY = 'homebeat:bg-summary:v1';
 export const BG_SCHED_KEY = 'homebeat:bg-sched:v1';
 /** Thông báo đẩy chưa gửi được (mất mạng), chờ gửi lại. */
+/** Tuần (ngày Chủ nhật) máy con đã gửi tóm tắt tuần. */
+export const BG_WEEKLY_KEY = 'homebeat:bg-weekly:v1';
 export const OUTBOX_KEY = 'homebeat:outbox:v1';

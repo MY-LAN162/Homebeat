@@ -2,7 +2,7 @@
 // tìm cảnh báo cần báo cho con mà chưa báo. Hàm thuần, không gọi máy chủ.
 import { displayName } from './address';
 import { memberAlerts, type AlertKind } from './alerts';
-import { isPlainDaily, slotsForDay } from './schedule';
+import { adherence, isPlainDaily, slotsForDay } from './schedule';
 import { mergeHeartbeats } from './syncdiff';
 import type { PushMessage } from './pushRules';
 import type { AppData } from './types';
@@ -211,4 +211,23 @@ export function eveningSummary(data: AppData, now: Date): { title: string; body:
   });
   const calls = [...new Set(data.members.map((m) => m.call.toLowerCase()))].join(' ');
   return { title: `Hôm nay của ${calls === 'bố mẹ' || calls === 'mẹ bố' ? 'bố mẹ' : calls}`, body: lines.join('\n') };
+}
+
+/** Tóm tắt tuần cho con, tối Chủ nhật: uống thuốc 7 ngày, số ngày báo ổn, huyết áp trung bình. Hàm thuần. */
+export function weeklySummary(data: AppData, now: Date): { title: string; body: string } | undefined {
+  if (!data.members.length) return undefined;
+  const since = now.getTime() - 7 * 86400_000;
+  const lines = data.members.map((m) => {
+    const a = adherence(data.medications, data.doseLogs, m.id, now, 7);
+    const days = new Set(data.checkins.filter((c) => c.memberId === m.id && new Date(c.at).getTime() >= since).map((c) => dateKey(new Date(c.at)))).size;
+    const bp = data.bpReadings.filter((r) => r.memberId === m.id && new Date(r.at).getTime() >= since);
+    const avg = bp.length ? `${Math.round(bp.reduce((s, r) => s + r.sys, 0) / bp.length)}/${Math.round(bp.reduce((s, r) => s + r.dia, 0) / bp.length)}` : '';
+    const parts = [
+      a.scheduled ? `thuốc ${Math.round((a.taken / a.scheduled) * 100)}% (${a.taken}/${a.scheduled} lần)` : '',
+      `báo ổn ${days}/7 ngày`,
+      avg ? `huyết áp trung bình ${avg} (${bp.length} lần đo)` : '',
+    ].filter(Boolean);
+    return `${displayName(m)}: ${parts.join(', ')}`;
+  });
+  return { title: 'Tuần qua của bố mẹ', body: lines.join('\n') };
 }

@@ -45,6 +45,23 @@ export function messagePush(m: Member, from: string, text: string): PushMessage 
   };
 }
 
+/** Máy con: bố mẹ trả lời bằng một câu có sẵn. */
+export function parentReplyPush(m: Member, text: string): PushMessage {
+  return {
+    title: `${displayName(m)} nhắn các ${m.self.toLowerCase()}`,
+    body: `“${text}”`,
+    data: { kind: 'parent-reply', memberId: m.id },
+    level: 'warn',
+  };
+}
+
+/** Câu bố mẹ bấm để trả lời các con (to, ít chữ). */
+export function quickReplies(m: Pick<Member, 'call' | 'self'>): string[] {
+  const c = m.call.toLowerCase();
+  const k = m.self.toLowerCase();
+  return [`Cảm ơn ${k} ❤`, `${m.call} khỏe, ${k} yên tâm`, `Gọi cho ${c} nhé`, `${m.call} cần mua đồ`];
+}
+
 /** Bố mẹ bấm "Hết thuốc / không uống được": báo con ngay. */
 export function skipPush(m: Member, time: string, reason: 'out' | 'unable', medNames: string[]): PushMessage {
   return {

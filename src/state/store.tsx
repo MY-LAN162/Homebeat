@@ -20,7 +20,7 @@ import type {
 import { emptyData } from '../domain/types';
 import { emptyShared, mergeRemote, shared, type SharedData } from '../domain/syncdiff';
 import { PRIVACY_VERSION } from '../domain/privacy';
-import { bpPush, checkinPush, messagePush, skipPush, sosAckPush, sosPush, type PushMessage } from '../domain/pushRules';
+import { bpPush, checkinPush, messagePush, parentReplyPush, skipPush, sosAckPush, sosPush, type PushMessage } from '../domain/pushRules';
 import { getFamilySync } from '../services/firebaseSync';
 import { setBackgroundEnabled } from '../services/background';
 import { checkAndAlert } from '../services/checkAndAlert';
@@ -106,6 +106,8 @@ interface Store {
   ackSos: (id: string) => void;
   /** Máy con: gửi lời nhắn cho bố/mẹ. */
   sendMessage: (memberId: string, text: string, from: string) => void;
+  /** Máy bố mẹ: trả lời các con bằng một câu có sẵn. */
+  replyToChildren: (memberId: string, text: string) => void;
   /** Máy bố mẹ: bấm "Đã xem" lời nhắn. */
   markMessageSeen: (id: string) => void;
   /** Nhập mã giới thiệu của gia đình khác (trước lần trả phí đầu). */
@@ -536,6 +538,13 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
         update((d) => ({ ...d, myName: from, messages: [...(d.messages ?? []), { id: newId('msg'), memberId, from, text: t, at: iso() }] }));
         const m = data.members.find((x) => x.id === memberId);
         if (m) alertParent(m.id, messagePush(m, from, t));
+      },
+      replyToChildren: (memberId, text) => {
+        const m = data.members.find((x) => x.id === memberId);
+        if (!m) return;
+        const msg = { id: newId('msg'), memberId, from: m.call, text: text.slice(0, 100), at: iso(), fromParent: true };
+        update((d) => ({ ...d, messages: [...(d.messages ?? []), msg] }));
+        alertChildren(parentReplyPush(m, msg.text));
       },
       enterReferral: async (input) => {
         const code = normalizeRefCode(input);

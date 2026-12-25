@@ -95,6 +95,21 @@ export default function ChildHome() {
 
       <JoinRequests />
 
+      {(data.messages ?? [])
+        .filter((x) => x.fromParent && dateKey(new Date(x.at)) === today)
+        .slice(-2)
+        .map((x) => {
+          const who = data.members.find((mm) => mm.id === x.memberId);
+          return (
+            <Pressable key={x.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/child/message', params: { memberId: x.memberId } })}>
+              <Card style={{ gap: 2, backgroundColor: colors.greenSoft }}>
+                <T size={15} weight="700" color={colors.greenDark}>{who ? `${who.call} ${who.name}` : x.from} nhắn · {hm(new Date(x.at))}</T>
+                <T size={18} weight="700">“{x.text}”</T>
+              </Card>
+            </Pressable>
+          );
+        })}
+
       {alerts.map((a, i) => (
         <AlertRow key={`${a.kind}-${i}`} a={a} member={data.members.find((m) => m.id === a.memberId)} />
       ))}

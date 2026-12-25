@@ -212,3 +212,44 @@ export function consumeStock(meds: Medication[], slot: DoseSlot): Medication[] {
       : m,
   );
 }
+
+/**
+ * Số ngày liền (tính tới hôm qua, cộng hôm nay nếu hôm nay đã uống đủ) bố mẹ uống đủ mọi lần thuốc.
+ * Ngày không có lịch thuốc thì bỏ qua (không làm đứt chuỗi). Tối đa 365 ngày.
+ */
+export function doseStreak(meds: Medication[], logs: DoseLog[], memberId: string, now: Date, lateMinutes = 30): number {
+  const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = slotsForDay(meds, logs, memberId, now, now, lateMinutes);
+  let n = today.length && today.every((s) => s.status === 'taken') ? 1 : 0;
+  for (let i = 1; i <= 365; i++) {
+    const day = dayStart(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+    const end = new Date(day.getTime() + 86_399_000);
+    const slots = slotsForDay(meds, logs, memberId, day, end, lateMinutes);
+    if (!slots.length) {
+      // Ngày trước khi có thuốc nào: dừng đếm.
+      if (!meds.some((m) => m.memberId === memberId && (!m.createdAt || new Date(m.createdAt) <= end))) break;
+      continue;
+    }
+    if (!slots.every((s) => s.status === 'taken')) break;
+    n++;
+  }
+  return n;
+}
+
+/**
+ * Danh sách thuốc cần mua (còn ≤ `days` ngày), để gửi cho người đi mua qua Zalo / tin nhắn.
+ * Ghi đủ tên, cho ai, cần mua bao nhiêu viên cho 30 ngày.
+ */
+export function shoppingList(meds: Medication[], members: { id: string; call: string; name: string }[], days = 7): string | undefined {
+  const rows = meds
+    .map((m) => ({ m, left: daysOfStock(m) }))
+    .filter((x): x is { m: Medication; left: number } => x.left != null && x.left <= days)
+    .map(({ m, left }) => {
+      const who = members.find((p) => p.id === m.memberId);
+      const perDay = m.pillsPerDose * m.times.length;
+      const need = Math.max(0, Math.ceil(perDay * 30 - (m.stockPills ?? 0)));
+      return `• ${m.name}${who ? ` (${who.call} ${who.name})` : ''}: còn ${left} ngày, mua khoảng ${need} viên cho 30 ngày`;
+    });
+  if (!rows.length) return undefined;
+  return ['Thuốc cần mua (từ app An Tâm):', ...rows, 'Mang theo đơn thuốc hoặc hộp thuốc cũ khi mua.'].join('\n');
+}

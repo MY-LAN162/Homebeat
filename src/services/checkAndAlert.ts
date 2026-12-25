@@ -6,12 +6,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Battery from 'expo-battery';
 import { Platform } from 'react-native';
-import { backgroundPushes, childMissedAlerts, childSignalAlerts, eveningSummary, scheduleKey, scheduleNotice, SUMMARY_AT, withSchedule } from '../domain/background';
+import { backgroundPushes, childMissedAlerts, childSignalAlerts, weeklySummary, eveningSummary, scheduleKey, scheduleNotice, SUMMARY_AT, withSchedule } from '../domain/background';
 import { mergeRemote } from '../domain/syncdiff';
 import { dateKey, minutesOfDay, toMinutes } from '../domain/time';
 import { toZone } from '../domain/tz';
 import { emptyData, type AppData } from '../domain/types';
-import { BG_LAST_KEY, BG_SCHED_KEY, BG_SENT_KEY, BG_SIGNAL_KEY, BG_SUMMARY_KEY, DATA_KEY } from '../state/keys';
+import { BG_LAST_KEY, BG_SCHED_KEY, BG_SENT_KEY, BG_SIGNAL_KEY, BG_SUMMARY_KEY, BG_WEEKLY_KEY, DATA_KEY } from '../state/keys';
 import { getFamilySync } from './firebaseSync';
 import { hasPermission, rescheduleMedReminders, showAlertNow, showNotice } from './notifications';
 import { flushOutbox } from './outbox';
@@ -122,4 +122,11 @@ async function maybeEveningSummary(data: AppData, now: Date): Promise<void> {
   const s = eveningSummary(merged, now);
   if (s) await showAlertNow(s.title, s.body, { kind: 'summary', memberId: data.members[0]?.id ?? '' });
   await AsyncStorage.setItem(BG_SUMMARY_KEY, today);
+  // Chủ nhật: thêm tóm tắt cả tuần (mỗi tuần một lần).
+  if (local.getDay() === 0 && (await AsyncStorage.getItem(BG_WEEKLY_KEY)) !== today) {
+    const fresh7 = await sync.readEvents(data.familyId, new Date(now.getTime() - 8 * 86400_000).toISOString()).catch(() => undefined);
+    const w = weeklySummary(fresh7 ? mergeRemote(data, fresh7) : merged, now);
+    if (w) await showAlertNow(w.title, w.body, { kind: 'weekly', memberId: data.members[0]?.id ?? '' });
+    await AsyncStorage.setItem(BG_WEEKLY_KEY, today);
+  }
 }

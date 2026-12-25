@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, Pressable, Share, View } from 'react-native';
 import { Restock } from '../../components/Restock';
 import { Btn, Card, Chip, H1, Screen, T } from '../../components/ui';
 import { displayName } from '../../domain/address';
-import { adherence, courseEnded, daysOfStock, pillsText, scheduleText } from '../../domain/schedule';
+import { adherence, courseEnded, daysOfStock, pillsText, scheduleText, shoppingList } from '../../domain/schedule';
 import { useStore } from '../../state/store';
 import { colors } from '../../theme';
 
@@ -14,6 +14,7 @@ export default function ChildMeds() {
   const memberId = who ?? data.members[0]?.id;
   const meds = data.medications.filter((m) => m.memberId === memberId);
   const adh = memberId ? adherence(data.medications, data.doseLogs, memberId, now, 7) : undefined;
+  const toBuy = shoppingList(data.medications, data.members);
 
   return (
     <Screen>
@@ -24,6 +25,15 @@ export default function ChildMeds() {
         onPress={() => router.push({ pathname: '/child/scan', params: memberId ? { memberId } : {} })}
         disabled={!memberId}
       />
+      {!!toBuy && (
+        <Btn
+          variant="secondary"
+          label="🛒 Gửi danh sách thuốc cần mua"
+          height={48}
+          size={15}
+          onPress={() => Share.share({ message: toBuy }).catch(() => undefined)}
+        />
+      )}
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
         {data.members.map((m) => (
           <Chip key={m.id} label={displayName(m)} on={m.id === memberId} onPress={() => setWho(m.id)} />

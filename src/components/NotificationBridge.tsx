@@ -26,7 +26,16 @@ export function NotificationBridge() {
   const handle = (resp: Notifications.NotificationResponse) => {
     const info = resp.notification.request.content.data as DoseData & { memberId?: string };
     // Máy con bấm vào cảnh báo (từ máy bố mẹ gửi, hoặc máy con tự báo): mở thẳng chi tiết cảnh báo.
-    if ((info?.kind === 'summary' || info?.kind === 'test') && latest.current.data.role === 'child') {
+    const appt = (info as { appointmentId?: string } | undefined)?.appointmentId;
+    if (info?.kind === 'visit-child' && appt && latest.current.data.role === 'child') {
+      router.push({ pathname: '/child/visit-prep', params: { id: appt } });
+      return;
+    }
+    if (info?.kind === 'parent-reply' && info.memberId && latest.current.data.role === 'child') {
+      router.push({ pathname: '/child/message', params: { memberId: info.memberId } });
+      return;
+    }
+    if ((info?.kind === 'summary' || info?.kind === 'weekly' || info?.kind === 'test') && latest.current.data.role === 'child') {
       router.replace('/child');
       return;
     }

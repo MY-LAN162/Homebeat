@@ -47,7 +47,7 @@ export default function MessageScreen() {
     );
   }
   const call = m.call.toLowerCase();
-  const history = (data.messages ?? []).filter((x) => x.memberId === m.id).slice(-5).reverse();
+  const history = (data.messages ?? []).filter((x) => x.memberId === m.id).slice(-8).reverse();
   const linked = syncEnabled && !!data.familyId && !data.demo;
   const ok = text.trim().length > 0 && from.trim().length > 0;
 
@@ -107,8 +107,14 @@ export default function MessageScreen() {
 
       {history.length > 0 && (
         <Card style={{ gap: 8 }}>
-          <T size={14} weight="700" color={colors.muted}>ĐÃ NHẮN GẦN ĐÂY</T>
-          {history.map((x) => (
+          <T size={14} weight="700" color={colors.muted}>TIN NHẮN GẦN ĐÂY</T>
+          {history.map((x) =>
+            x.fromParent ? (
+              <View key={x.id} style={{ gap: 2, borderTopWidth: 1, borderColor: colors.line, paddingTop: 6 }}>
+                <T size={16} weight="700" color={colors.greenDark}>{m.call} nhắn: “{x.text}”</T>
+                <T size={13} color={colors.muted}>{formatShortDate(new Date(x.at))} {hm(new Date(x.at))}</T>
+              </View>
+            ) : (
             <View key={x.id} style={{ gap: 2, borderTopWidth: 1, borderColor: colors.line, paddingTop: 6 }}>
               <T size={15}>“{x.text}”</T>
               <T size={13} color={x.seenAt ? colors.greenDark : colors.muted}>
@@ -116,7 +122,8 @@ export default function MessageScreen() {
                 {x.seenAt ? `✓ ${m.call} đã xem lúc ${hm(new Date(x.seenAt))}` : `${m.call} chưa xem`}
               </T>
             </View>
-          ))}
+            ),
+          )}
         </Card>
       )}
     </Screen>

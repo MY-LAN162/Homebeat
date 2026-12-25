@@ -133,6 +133,8 @@ export interface Message {
   at: string;
   /** Lúc bố mẹ bấm "Đã xem". */
   seenAt?: string;
+  /** Bố mẹ trả lời các con (bấm một câu có sẵn trên máy bố mẹ). `from` khi đó là "Bố", "Mẹ"... */
+  fromParent?: boolean;
 }
 
 export interface Appointment {

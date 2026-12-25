@@ -131,3 +131,27 @@ export function visitReminders(data: AppData, memberId: string, now: Date): Visi
   }
   return out.sort((x, y) => x.at.getTime() - y.at.getTime());
 }
+
+/**
+ * Máy con: nhắc lịch khám của bố mẹ (tối hôm trước và 2 tiếng trước), ghi ai đưa đi và số câu hỏi đã chuẩn bị.
+ * Mọi bố mẹ trong gia đình, 30 ngày tới.
+ */
+export function childVisitReminders(data: AppData, now: Date): VisitReminder[] {
+  const out: VisitReminder[] = [];
+  const limit = addDays(now, 30);
+  for (const a of data.appointments) {
+    const m = data.members.find((x) => x.id === a.memberId);
+    const at = new Date(a.at);
+    if (!m || at <= now || at > limit) continue;
+    const time = `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+    const name = `${m.call} ${m.name}`;
+    const where = a.place ? ` · ${a.place}` : '';
+    const who = a.companion ? ` ${a.companion} đưa đi.` : ' Chưa ghi ai đưa đi.';
+    const qs = a.questions?.length ? ` Đã chuẩn bị ${a.questions.length} câu hỏi cho bác sĩ.` : '';
+    const eve = atTime(addDays(at, -1), VISIT_EVE);
+    if (eve > now) out.push({ at: eve, title: `Mai ${name} đi khám lúc ${time}`, body: `${a.title}${where}.${who}${qs}`, appointmentId: a.id });
+    const before = new Date(at.getTime() - VISIT_BEFORE_MIN * 60_000);
+    if (before > now && before > eve) out.push({ at: before, title: `2 tiếng nữa ${name} đi khám (${time})`, body: `${a.title}${where}.${who}`, appointmentId: a.id });
+  }
+  return out;
+}

@@ -379,6 +379,14 @@ describe('đợt bảo mật 13/11: máy bố mẹ bị lợi dụng, mã kết 
     await assertFails(updateDoc(fam('bo', 'members', 'bo'), { allergies: 'không có' }));
   });
 
+  test('bố trả lời các con bằng câu có sẵn: chỉ tạo mới, đúng người, có đánh dấu từ bố mẹ', async () => {
+    const R = { id: 'r1', memberId: 'bo', from: 'Bố', text: 'Cảm ơn con ❤', at: '2026-12-25T01:00:00.000Z', fromParent: true };
+    await assertSucceeds(setDoc(fam('bo', 'messages', 'r1'), R));
+    await assertFails(setDoc(fam('bo', 'messages', 'r2'), { ...R, id: 'r2', fromParent: false }));
+    await assertFails(setDoc(fam('bo', 'messages', 'r3'), { ...R, id: 'r3', memberId: 'me' }));
+    await assertFails(updateDoc(fam('bo', 'messages', 'r1'), { text: 'sửa lời' }));
+  });
+
   test('ảnh thuốc phải là ảnh nhúng, không phải đường link ra ngoài', async () => {
     await assertFails(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'https://ke-gian.example/theo-doi.jpg' }));
     await assertSucceeds(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'data:image/jpeg;base64,/9j/4AAQ' }));

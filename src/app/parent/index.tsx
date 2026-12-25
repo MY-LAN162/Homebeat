@@ -6,8 +6,9 @@ import { ParentNotifCard } from '../../components/ParentNotifCard';
 import { Btn, H1, HoldButton, Screen, SpeakButton, T } from '../../components/ui';
 import { greeting, okLabel } from '../../domain/address';
 import { sizeLabel } from '../../domain/textSize';
-import { currentSlot, pillsText, slotsForDay } from '../../domain/schedule';
+import { currentSlot, pillsText, slotsForDay, doseStreak } from '../../domain/schedule';
 import { call as dial } from '../../services/phone';
+import { lunarText } from '../../domain/lunar';
 import { dateKey, formatDuration, formatLongDate, formatShortDate, hm } from '../../domain/time';
 import { track } from '../../services/usage';
 import { useCurrentMember, useStore } from '../../state/store';
@@ -63,6 +64,7 @@ export default function ParentHome() {
     .filter((a) => a.memberId === m.id && new Date(a.at) >= now)
     .sort((a, b) => a.at.localeCompare(b.at))[0];
 
+  const streak = doseStreak(data.medications, data.doseLogs, m.id, now, data.settings.lateMinutes);
   const medLine = slot
     ? `${slot.time} · ${pillsText(slot.pills)}`
     : slots.length
@@ -106,6 +108,7 @@ export default function ParentHome() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 2 }}>
           <T size={18} color={colors.muted}>{formatLongDate(now)}</T>
+          <T size={16} color={colors.muted}>{lunarText(now)}</T>
           <H1 size={30}>{greeting(m, now)}</H1>
         </View>
         <SpeakButton text={speech} />
@@ -145,6 +148,12 @@ export default function ParentHome() {
       )}
 
       <Btn variant="secondary" label="🩺 Ghi huyết áp" height={64} size={21} onPress={() => router.push('/parent/bp')} />
+      {streak >= 3 && (
+        <View style={{ backgroundColor: colors.greenSoft, borderRadius: 18, padding: 14 }}>
+          <T size={19} weight="700" color={colors.greenDark}>❤ {streak} ngày liền {call} uống thuốc đủ. Giỏi quá!</T>
+        </View>
+      )}
+      <Btn variant="secondary" label={`💬 Nhắn các ${m.self.toLowerCase()}`} height={64} size={21} onPress={() => router.push('/parent/reply')} />
       <Btn variant="ghost" label={`Kể ${m.self.toLowerCase()} nghe hôm nay ${call} thấy thế nào`} onPress={() => router.push('/parent/checkin')} />
 
       {/* Gọi hỏi thăm bình thường, tách khỏi SOS để bố mẹ không phải bấm SOS chỉ để gọi con. */}
@@ -159,6 +168,7 @@ export default function ParentHome() {
         onComplete={() => router.push('/parent/sos')}
       />
       <Btn variant="secondary" size={20} height={60} label={`Aa  Đổi cỡ chữ (đang dùng: ${sizeLabel(m.textScale)})`} onPress={() => router.push('/parent/text-size')} />
+      <Btn variant="secondary" size={20} height={60} label="🪪 Thẻ y tế (đưa người cấp cứu xem)" onPress={() => router.push('/parent/medical-card')} />
       <Btn variant="ghost" size={17} label="Xem lại hướng dẫn" onPress={() => router.push('/parent/guide')} />
       {!!data.familyId && !data.demo && (
         <Btn variant="ghost" size={17} label={`${m.self} đổi điện thoại? Bấm vào đây`} onPress={() => router.push('/parent/devices')} />
