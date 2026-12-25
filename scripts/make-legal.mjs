@@ -29,7 +29,7 @@ nav{display:flex;gap:16px;flex-wrap:wrap;font-weight:600}
 </style>
 </head>
 <body><main class="wrap">
-<nav><a href="/">An Tâm</a><a href="/chinh-sach.html">Quyền riêng tư</a><a href="/dieu-khoan.html">Điều khoản</a><a href="/xoa-du-lieu.html">Xóa dữ liệu</a></nav>
+<nav><a href="index.html">An Tâm</a><a href="chinh-sach.html">Quyền riêng tư</a><a href="dieu-khoan.html">Điều khoản</a><a href="xoa-du-lieu.html">Xóa dữ liệu</a></nav>
 <h1>${esc(title)}</h1>
 <p class="muted">Cập nhật ${esc(updated)}</p>
 ${body}
