@@ -1,0 +1,36 @@
+// Quay video kể chuyện (web/story/story.html) thành web/media/an-tam-cau-chuyen.mp4 / .webm + ảnh bìa.
+// Chạy: node scripts/make-story.mjs   (cần ffmpeg)
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const OUT = path.resolve('web/media');
+const TMP = path.resolve('.e2e/story-tmp');
+fs.rmSync(TMP, { recursive: true, force: true });
+fs.mkdirSync(TMP, { recursive: true });
+
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: TMP, size: { width: 1280, height: 720 } } });
+const p = await ctx.newPage();
+await p.goto(pathToFileURL(path.resolve('web/story/story.html')).href);
+await p.evaluate(() => document.fonts.ready);
+await p.waitForTimeout(400);
+const t0 = Date.now();
+await p.evaluate(() => window.__start());
+await p.waitForFunction(() => window.__done === true, null, { timeout: 70000, polling: 200 });
+const lead = 0.4 + (Date.now() - t0 - 48000) / 1000; // phần đầu video trước khi bắt đầu kể
+const video = p.video();
+await ctx.close();
+await b.close();
+const webm = await video.path();
+const base = path.join(OUT, 'an-tam-cau-chuyen');
+// Cắt phần chờ tải ở đầu, giữ ~48 giây.
+const ss = Math.max(0, (fs.statSync(webm).size && 0) + 0.6);
+execSync(`ffmpeg -y -loglevel error -ss ${ss} -i "${webm}" -t 47.6 -vf "fps=30" -c:v libx264 -pix_fmt yuv420p -crf 23 -preset slow -movflags +faststart -an "${base}.mp4"`);
+execSync(`ffmpeg -y -loglevel error -i "${base}.mp4" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -an "${base}.webm"`);
+execSync(`ffmpeg -y -loglevel error -ss 9.8 -i "${base}.mp4" -frames:v 1 -q:v 3 "${base}-poster.jpg"`);
+console.log('video', `${base}.mp4`, Math.round(fs.statSync(`${base}.mp4`).size / 1024), 'KB', 'lead', lead.toFixed(2));

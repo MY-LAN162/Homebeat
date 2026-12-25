@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Một ngày của gia đình Hà</title>
+<!--
+  Video kể chuyện An Tâm (khoảng 47 giây, 1280x720). Nhân vật vẽ minh họa, không phải người thật.
+  Quay thành video: node scripts/make-story.mjs (Playwright ghi màn hình trang này, ffmpeg đổi sang MP4/WebM).
+-->
+<style>
+@font-face { font-family: BVP; font-weight: 500; src: url(fonts/be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: BVP; font-weight: 500; src: url(fonts/be-vietnam-pro-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: BVP; font-weight: 700; src: url(fonts/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: BVP; font-weight: 700; src: url(fonts/be-vietnam-pro-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: BVP; font-weight: 800; src: url(fonts/be-vietnam-pro-vietnamese-800-normal.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: BVP; font-weight: 800; src: url(fonts/be-vietnam-pro-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --green: #1F6F5C; --green-soft: #DCEBE4; --red: #C8341F; --ink: #1C2725; --paper: #F5F2EB; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #0d1513; font-family: BVP, system-ui, sans-serif; color: var(--ink); }
+.stage { position: relative; width: 1280px; height: 720px; }
+.panel { position: absolute; top: 0; bottom: 0; width: 640px; overflow: hidden; transition: background 1.2s ease; }
+.left { left: 0; background: #1d2b4a; }
+.right { right: 0; background: #f3d9a4; }
+.tag { position: absolute; top: 26px; left: 30px; font-weight: 800; font-size: 22px; color: #fff; background: rgb(0 0 0 / .28); padding: 6px 14px; border-radius: 999px; }
+.right .tag { left: auto; right: 30px; color: #3a2a10; background: rgb(255 255 255 / .55); }
+.clock { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); z-index: 5; background: #fff; color: var(--ink); font-weight: 800; font-size: 26px; padding: 6px 18px; border-radius: 14px; box-shadow: 0 8px 20px -10px #000; opacity: 0; transition: opacity .5s; }
+.clock.on { opacity: 1; }
+svg.scene { position: absolute; inset: 0; width: 640px; height: 720px; }
+.cap { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: 1060px; text-align: center; z-index: 10; font-weight: 800; font-size: 34px; line-height: 1.25; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / .65); opacity: 0; transition: opacity .5s; }
+.cap.on { opacity: 1; }
+.phone { position: absolute; width: 230px; height: 400px; background: #111; border-radius: 30px; padding: 9px; box-shadow: 0 30px 50px -20px rgb(0 0 0 / .6); z-index: 4; transition: transform .4s ease; }
+.phone .scr { width: 100%; height: 100%; border-radius: 22px; background: var(--paper); overflow: hidden; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; transition: background .4s; }
+.lp { left: 330px; top: 150px; }
+.rp { right: 340px; top: 150px; }
+.card { background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 15px; font-weight: 700; line-height: 1.3; box-shadow: 0 2px 6px rgb(0 0 0 / .07); opacity: 0; transform: translateY(14px); transition: opacity .45s, transform .45s; }
+.card.on { opacity: 1; transform: none; }
+.card small { display: block; font-weight: 500; font-size: 13px; color: #56625E; margin-top: 2px; }
+.card.g { background: var(--green-soft); color: #16503F; }
+.card.r { background: var(--red); color: #fff; }
+.card.r small { color: #ffe3dd; }
+.card.big { font-size: 19px; }
+.btn { border-radius: 14px; padding: 14px 10px; text-align: center; font-weight: 800; font-size: 18px; background: #fff; color: var(--green); border: 3px solid var(--green); transition: transform .15s, background .3s, color .3s; }
+.btn.green { background: var(--green); color: #fff; }
+.btn.press { transform: scale(.92); }
+.btn.done { background: var(--green); color: #fff; }
+.hd { font-weight: 800; font-size: 19px; }
+.sub { font-size: 13px; color: #56625E; font-weight: 500; }
+.scr.alarm { background: #fde4df; }
+.pulse { position: absolute; top: 330px; left: 430px; width: 420px; height: 60px; z-index: 6; pointer-events: none; }
+.pulse path { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 560; stroke-dashoffset: 560; }
+.pulse.run path { animation: draw 1.1s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.bubble { position: absolute; z-index: 7; background: #fff; color: var(--ink); font-weight: 700; font-size: 22px; line-height: 1.3; padding: 14px 18px; border-radius: 20px; max-width: 300px; box-shadow: 0 10px 30px -12px #000; opacity: 0; transform: scale(.9); transition: opacity .4s, transform .4s; }
+.bubble.on { opacity: 1; transform: none; }
+.ring { animation: ring .25s ease-in-out 8 alternate; }
+@keyframes ring { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.end { position: absolute; inset: 0; z-index: 20; background: var(--green); color: #fff; display: grid; place-content: center; text-align: center; gap: 18px; opacity: 0; transition: opacity .8s; }
+.end.on { opacity: 1; }
+.end .logo { display: inline-flex; align-items: center; gap: 14px; justify-content: center; font-weight: 800; font-size: 44px; }
+.end .logo span { width: 64px; height: 64px; border-radius: 16px; background: #fff; display: grid; place-items: center; }
+.end h1 { font-size: 56px; line-height: 1.1; font-weight: 800; max-width: 1000px; }
+.end p { font-size: 28px; font-weight: 700; color: #DCEBE4; }
+.smile { transition: d .4s; }
+.dim { position: absolute; inset: 0; background: #0d1513; opacity: 0; transition: opacity .8s; z-index: 3; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- Bên trái: Hà ở thành phố -->
+  <div class="panel left" id="L">
+    <svg class="scene" viewBox="0 0 640 720" aria-hidden="true">
+      <g id="city" opacity=".9">
+        <rect x="0" y="420" width="640" height="300" fill="#16223b"/>
+        <g fill="#26385f">
+          <rect x="20" y="210" width="90" height="230"/><rect x="120" y="150" width="70" height="290"/><rect x="200" y="250" width="110" height="190"/><rect x="320" y="120" width="80" height="320"/><rect x="410" y="230" width="100" height="210"/><rect x="520" y="180" width="100" height="260"/>
+        </g>
+        <g fill="#f7d774" id="wins" opacity=".85">
+          <rect x="35" y="240" width="14" height="10"/><rect x="70" y="280" width="14" height="10"/><rect x="135" y="190" width="12" height="10"/><rect x="160" y="250" width="12" height="10"/><rect x="230" y="280" width="14" height="10"/><rect x="270" y="320" width="14" height="10"/><rect x="340" y="160" width="12" height="10"/><rect x="370" y="220" width="12" height="10"/><rect x="430" y="260" width="14" height="10"/><rect x="470" y="300" width="14" height="10"/><rect x="545" y="210" width="14" height="10"/><rect x="580" y="270" width="14" height="10"/>
+        </g>
+      </g>
+      <!-- bàn làm việc + Hà -->
+      <rect x="40" y="520" width="380" height="18" rx="6" fill="#8a5a3c"/>
+      <rect x="60" y="538" width="14" height="140" fill="#6d462f"/><rect x="386" y="538" width="14" height="140" fill="#6d462f"/>
+      <rect x="230" y="440" width="140" height="84" rx="8" fill="#c9d1d9"/><rect x="238" y="448" width="124" height="66" rx="4" fill="#3a7bd5"/>
+      <g id="ha">
+        <path d="M95 700 Q95 560 160 545 Q225 560 225 700 Z" fill="#2B5C9E"/>
+        <circle cx="160" cy="470" r="52" fill="#f2c9a5"/>
+        <path d="M106 472 Q100 404 160 398 Q222 402 216 470 Q218 540 205 560 L198 470 Q160 440 124 470 L118 560 Q104 540 106 472 Z" fill="#2a1a12"/>
+        <circle cx="142" cy="474" r="4.5" fill="#2a1a12"/><circle cx="178" cy="474" r="4.5" fill="#2a1a12"/>
+        <path id="haMouth" d="M146 498 Q160 506 174 498" stroke="#9b4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M200 600 Q250 560 290 528" stroke="#f2c9a5" stroke-width="22" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+    <div class="tag">Hà · đi làm ở thành phố</div>
+  </div>
+
+  <!-- Bên phải: Bố ở quê -->
+  <div class="panel right" id="R">
+    <svg class="scene" viewBox="0 0 640 720" aria-hidden="true">
+      <circle id="sun" cx="520" cy="150" r="56" fill="#ffd54a"/>
+      <path d="M0 430 Q160 380 320 420 T640 410 L640 720 L0 720 Z" fill="#7fb069"/>
+      <path d="M0 500 Q200 470 400 500 T640 490 L640 720 L0 720 Z" fill="#5e9a4f"/>
+      <!-- nhà -->
+      <rect x="380" y="300" width="200" height="140" fill="#f6efe2"/><path d="M360 310 L480 230 L600 310 Z" fill="#b5482f"/>
+      <rect x="455" y="370" width="50" height="70" fill="#8a5a3c"/><rect x="400" y="335" width="40" height="34" fill="#9fd3e8"/>
+      <!-- ghế + Bố -->
+      <rect x="250" y="600" width="240" height="20" rx="8" fill="#8a5a3c"/>
+      <g id="bo">
+        <path d="M300 700 Q300 570 370 555 Q440 570 440 700 Z" fill="#6b7f5e"/>
+        <circle cx="370" cy="480" r="54" fill="#e9b892"/>
+        <path d="M318 470 Q322 418 370 414 Q420 418 424 470 Q408 440 370 438 Q332 440 318 470 Z" fill="#d8d8d8"/>
+        <g fill="none" stroke="#333" stroke-width="3.5"><circle cx="350" cy="484" r="13"/><circle cx="390" cy="484" r="13"/><path d="M363 484 H377"/></g>
+        <path id="boMouth" d="M356 512 Q370 514 384 512" stroke="#8f3f30" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M330 612 Q290 590 270 560" stroke="#e9b892" stroke-width="22" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+    <div class="tag">Bố · sống ở quê</div>
+  </div>
+
+  <div class="dim" id="dim"></div>
+  <div class="clock" id="clock">7:10</div>
+
+  <!-- Điện thoại của Hà -->
+  <div class="phone lp" id="pHa"><div class="scr" id="sHa">
+    <div class="hd">An Tâm</div><div class="sub">Bố mẹ hôm nay</div>
+    <div class="card" id="ha1">Bố Hùng chưa báo hôm nay<small>Bấm để xem</small></div>
+    <div class="card g" id="ha2">✓ Bố Hùng: Khỏe<small>Bố báo ổn lúc 7:10</small></div>
+    <div class="card g" id="ha3">✓ Bố đã uống thuốc 12:00<small>2 viên · đúng giờ</small></div>
+  </div></div>
+
+  <!-- Điện thoại của Bố -->
+  <div class="phone rp" id="pBo"><div class="scr" id="sBo">
+    <div class="hd" id="boHd">Con chào bố</div><div class="sub" id="boSub">Bấm để các con biết bố ổn</div>
+    <div class="btn" id="okBtn">Con ơi, bố ổn</div>
+    <div class="card" id="bo1">Đến giờ uống thuốc rồi bố ơi<small>12:00 · 2 viên · sau ăn</small></div>
+    <div class="btn green" id="tookBtn" style="opacity:0">Bố đã uống</div>
+  </div></div>
+
+  <svg class="pulse" id="pulse" viewBox="0 0 420 60" aria-hidden="true"><path id="pulseP" d="M410 30 H260 L245 30 L235 6 L220 54 L208 18 L198 30 H10" stroke="#3fd08f"/></svg>
+  <div class="bubble" id="think" style="left:60px; top:220px">Không biết hôm nay bố có uống thuốc không…</div>
+  <div class="bubble" id="say" style="right:60px; top:230px">🔊 “Đến giờ uống thuốc rồi bố ơi”</div>
+
+  <div class="cap" id="cap"></div>
+
+  <div class="end" id="end">
+    <div class="logo"><span><svg width="40" height="40" viewBox="0 0 40 40"><path d="M3 22 H13 L16 22 L19 10 L24 32 L27 16 L29 22 H37" stroke="#1F6F5C" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>An Tâm</div>
+    <h1>Con ở xa vẫn biết bố mẹ hôm nay ổn.</h1>
+    <p>Dùng thử miễn phí 30 ngày · Nút SOS miễn phí mãi mãi</p>
+  </div>
+</div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const on = (id, v = true) => $(id).classList.toggle('on', v);
+  const cap = (t) => { const c = $('cap'); c.classList.remove('on'); setTimeout(() => { c.textContent = t; if (t) c.classList.add('on'); }, 250); };
+  const clock = (t) => { $('clock').textContent = t; on('clock'); };
+  const pulse = (color) => { const p = $('pulse'); $('pulseP').setAttribute('stroke', color); p.classList.remove('run'); void p.getBoundingClientRect(); p.classList.add('run'); };
+  const steps = [
+    // 1. Hai nơi xa nhau
+    [0.3, () => cap('Hà đi làm ở thành phố. Bố sống một mình ở quê.')],
+    [2.6, () => { on('think'); on('ha1'); }],
+    [5.4, () => on('think', false)],
+    // 2. Sáng: bố bấm "Con ơi, bố ổn"
+    [6.0, () => { clock('7:10 sáng'); cap('Mỗi sáng, bố chỉ bấm một nút.'); }],
+    [7.6, () => $('okBtn').classList.add('press')],
+    [7.9, () => { $('okBtn').classList.remove('press'); $('okBtn').classList.add('done'); $('okBtn').textContent = '✓ Đã báo các con'; pulse('#3fd08f'); }],
+    [9.1, () => { on('ha1', false); on('ha2'); $('haMouth').setAttribute('d', 'M144 496 Q160 512 176 496'); }],
+    [9.6, () => cap('Hà biết ngay hôm nay bố vẫn ổn, không cần gọi hỏi.')],
+    // 3. Trưa: nhắc thuốc
+    [14.0, () => { clock('12:00 trưa'); cap('Đến giờ, máy đọc to nhắc bố uống thuốc.'); $('okBtn').style.display = 'none'; $('boHd').textContent = '12:00'; $('boSub').textContent = 'Lần uống thuốc trưa'; on('bo1'); $('pBo').classList.add('ring'); on('say'); }],
+    [17.4, () => { on('say', false); $('pBo').classList.remove('ring'); $('tookBtn').style.opacity = 1; }],
+    [18.6, () => { $('tookBtn').classList.add('press'); }],
+    [18.9, () => { $('tookBtn').classList.remove('press'); $('tookBtn').textContent = '✓ Xong rồi!'; pulse('#3fd08f'); }],
+    [20.1, () => { on('ha3'); cap('Hà đang họp, liếc điện thoại là yên tâm.'); }],
+    // 4. Chiều: khó thở → cảnh báo gấp
+    [24.0, () => { clock('3:30 chiều'); on('ha2', false); on('ha3', false); on('bo1', false); $('tookBtn').style.opacity = 0; $('boHd').textContent = 'Bố thấy thế nào?'; $('boSub').textContent = 'Bấm một ô để báo các con'; cap('Chiều, bố thấy khó thở. Bố bấm báo cho các con.'); $('boMouth').setAttribute('d', 'M356 516 Q370 508 384 516'); }],
+    [25.2, () => { const b = $('bo1'); b.className = 'card r on big'; b.innerHTML = 'Khó thở<small>Đã báo gấp cho các con</small>'; }],
+    [26.4, () => { pulse('#ff6b57'); $('R').style.background = '#e9c38a'; }],
+    [27.5, () => { $('sHa').classList.add('alarm'); const h = $('ha1'); h.className = 'card r on big'; h.innerHTML = '🆘 Bố Hùng báo khó thở<small>Gọi ngay cho bố</small>'; $('pHa').classList.add('ring'); $('haMouth').setAttribute('d', 'M148 502 Q160 496 172 502'); }],
+    [28.2, () => cap('Máy Hà kêu ngay. Hà gọi cho bố trong vài giây.')],
+    [30.0, () => { $('pHa').classList.remove('ring'); $('ha1').innerHTML = '📞 Đang gọi bố…<small>Con Hà đã thấy</small>'; const b = $('bo1'); b.className = 'card g on big'; b.innerHTML = '✓ Con Hà đã thấy<small>Con đang lo cho bố</small>'; }],
+    [31.6, () => cap('Bố biết đã có con lo. Màn hình bố luôn có nút gọi 115.')],
+    // 5. Tối: tóm tắt + lời nhắn giọng nói
+    [34.5, () => { clock('8:00 tối'); $('L').style.background = '#152038'; $('R').style.background = '#6d6a8f'; $('sun').setAttribute('fill', '#f4f1d0'); $('sHa').classList.remove('alarm'); const h = $('ha1'); h.className = 'card on'; h.innerHTML = 'Hôm nay của bố<small>Thuốc 3/3 lần · báo ổn 7:10 · huyết áp 130/80</small>'; on('ha2', false); cap('Tối, Hà nhận tóm tắt cả ngày của bố.'); $('boMouth').setAttribute('d', 'M356 512 Q370 514 384 512'); }],
+    [37.0, () => { const g = $('ha2'); g.innerHTML = '🎤 Con thương bố nhiều<small>Lời nhắn bằng giọng nói · 6 giây</small>'; on('ha2'); pulse('#7cc4ff'); }],
+    [38.2, () => { const b = $('bo1'); b.className = 'card g on big'; b.innerHTML = '▶ Nghe lời con Hà nhắn<small>Máy tự phát thật to</small>'; $('boHd').textContent = 'Con Hà nhắn bố'; $('boSub').textContent = '8:00 tối'; cap('Rồi gửi bố một lời nhắn bằng giọng nói.'); }],
+    [39.6, () => { $('boMouth').setAttribute('d', 'M354 508 Q370 524 386 508'); $('haMouth').setAttribute('d', 'M144 496 Q160 512 176 496'); }],
+    // Kết
+    [42.5, () => { cap(''); on('clock', false); on('end'); }],
+    [48.0, () => { window.__done = true; }],
+  ];
+  window.__start = () => { for (const [t, fn] of steps) setTimeout(fn, t * 1000); };
+  if (!navigator.webdriver) window.addEventListener('load', () => window.__start());
+}
+</script>
+</body>
+</html>
