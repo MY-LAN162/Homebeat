@@ -189,6 +189,24 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 1. **Miễn phí, làm trước:** Expo (build file cài Android, 30 lần/tháng miễn phí) → Firebase gói Spark (đồng bộ 2 máy, đưa trang web lên `*.web.app`) → thử trên điện thoại thật, sửa lỗi.
 2. **Tốn phí, làm cuối cùng:** Google Play Console (25 USD, một lần: thanh toán, mã giới thiệu, lên Google Play) · Apple Developer (99 USD/năm: bản iPhone) · Firebase Blaze (trả theo dùng: Cloud Functions báo đúng giờ hơn, kiểm tra hóa đơn) · tên miền riêng (vd antam.vn) · xin Apple quyền "Critical Alerts" cho SOS (đi kèm Apple Developer).
 
+## Tổng kết đợt 25/12/2026 và việc còn lại
+
+**Đã làm trong đợt này** (chi tiết ở các mục bên dưới):
+- Pháp lý: bố mẹ tự đồng ý, điều khoản sử dụng, chính sách bản 4, trang chính sách / điều khoản / xóa dữ liệu, giấy phép mã nguồn mở, âm SOS tự tạo.
+- An toàn: đau ngực / khó thở báo gấp, huyết áp không gửi số cũ, thuốc trễ lên đầu trang, SOS luôn thấy không cần cuộn.
+- Giọng đọc và câu chữ tiếng Việt tự nhiên hơn. Màu, cỡ chữ, nút dễ nhìn, dễ bấm hơn.
+- Chức năng mới: lời nhắn giọng nói, bố mẹ trả lời một chạm, chuỗi ngày uống thuốc đủ, âm lịch, thẻ y tế, danh sách thuốc cần mua, máy con nhắc lịch khám, tóm tắt tuần.
+- Trang web: phần chức năng mới, quyền riêng tư, ô đồng ý ở form đăng ký, link pháp lý, thêm hỏi đáp.
+
+**Kết quả kiểm tra cuối:** typecheck, lint, 137 kiểm thử app, `test:rules` 31/31, `npm run e2e` 56/56, `npm run e2e:sync` 21/21, gói JS Android build được, bản APK build trên EAS.
+
+**Việc Lan cần làm (theo thứ tự):**
+1. **Cài APK lên điện thoại Android và thử thật:** giọng đọc tiếng Việt, ghi / nghe lời nhắn giọng nói, chụp ảnh thuốc, quét đơn, nhắc thuốc, SOS.
+2. **Tạo dự án Firebase** (gói Spark miễn phí) để hai máy đồng bộ với nhau. Hướng dẫn từng bước ở mục "Máy chủ đồng bộ".
+3. **Điền tên công ty và email liên hệ** (`OPERATOR`, `CONTACT` trong `src/domain/privacy.ts`), rồi chạy `npm run privacy-md`.
+4. **Gặp luật sư:** hồ sơ đánh giá tác động xử lý dữ liệu và hồ sơ chuyển dữ liệu ra nước ngoài (Nghị định 13/2023, Luật Bảo vệ dữ liệu cá nhân), xem lại chính sách và điều khoản, tra nhãn hiệu "An Tâm".
+5. **Các việc tốn phí, để cuối:** Google Play Console (25 USD), Apple Developer (99 USD/năm), Firebase Blaze nếu cần, tên miền.
+
 ## Dễ dùng hơn và chức năng mới (25/12/2026)
 
 Ba người rà soát chạy song song: giao diện và dễ dùng, ngôn ngữ và giọng đọc, chức năng đã nối chưa. Đã sửa:
