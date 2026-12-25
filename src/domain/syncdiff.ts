@@ -1,5 +1,6 @@
 // Phần thuần (không gọi máy chủ) của đồng bộ: tính cần ghi gì lên máy chủ, và gộp dữ liệu máy chủ vào máy.
 // Tách riêng để kiểm thử được, và để Cloud Functions dùng chung cách đặt mã tài liệu.
+import { HEALTH_KEYS } from './health';
 import type { AlertSettings, AppData, Member } from './types';
 
 /** Danh sách lưu trên máy chủ, mỗi danh sách là một collection con của families/{familyId}. */
@@ -63,6 +64,8 @@ export function toDoc<C extends CollectionName>(coll: C, item: Item<C>): Record<
   for (const [k, v] of Object.entries(item as object)) {
     if (v === undefined) continue;
     if (coll === 'members' && (MEMBER_LOCAL_FIELDS as string[]).includes(k)) continue;
+    // Hồ sơ sức khỏe (dữ liệu nhạy cảm) chỉ gửi lên khi chính bố/mẹ đã đồng ý trên máy của mình.
+    if (coll === 'members' && !(item as Member).consentAt && (HEALTH_KEYS as string[]).includes(k)) continue;
     // Lời bác sĩ chỉ gửi lên máy chủ khi người dùng bấm chia sẻ.
     if (coll === 'appointments' && k === 'transcript' && !(item as { shareTranscript?: boolean }).shareTranscript) continue;
     out[k] = v;
@@ -161,6 +164,19 @@ export function mergeRemote<T extends SharedData>(local: T, remote: RemoteSnapsh
   for (const coll of CONFIG_COLLECTIONS) {
     const r = remote[coll];
     if (r) (next as SharedData)[coll] = r as never;
+  }
+  // Hồ sơ sức khỏe chưa gửi lên (bố mẹ chưa đồng ý) chỉ có trên máy này: giữ lại khi bản máy chủ không có.
+  if (remote.members) {
+    const mine = new Map(local.members.map((m) => [m.id, m] as const));
+    next.members = remote.members.map((m) => {
+      const old = mine.get(m.id);
+      // Máy này đã từng gửi hồ sơ (đã có consentAt trên máy): bản máy chủ là đúng (kể cả khi ai đó đã xóa bớt).
+      // Chưa từng gửi (chưa đồng ý, hoặc vừa được đồng ý): giữ hồ sơ trên máy để gửi lên.
+      if (!old || old.consentAt) return m;
+      const keep: Partial<Member> = {};
+      for (const k of HEALTH_KEYS) if (old[k] !== undefined && m[k] === undefined) (keep as Record<string, unknown>)[k] = old[k];
+      return { ...m, ...keep };
+    });
   }
   // Lời bác sĩ chưa chia sẻ chỉ có trên máy này: giữ lại khi bản máy chủ không có.
   if (remote.appointments) {

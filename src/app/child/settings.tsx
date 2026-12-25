@@ -138,6 +138,8 @@ function DataCard({ connected }: { connected: boolean }) {
     <Card style={{ gap: 8 }}>
       <T size={15} weight="700">Dữ liệu và quyền riêng tư</T>
       <Btn variant="secondary" label="Chính sách quyền riêng tư" height={44} size={15} onPress={() => router.push('/privacy')} />
+      <Btn variant="secondary" label="Điều khoản sử dụng" height={44} size={15} onPress={() => router.push('/terms')} />
+      <Btn variant="ghost" label="Giấy phép mã nguồn mở" height={44} size={15} onPress={() => router.push('/licenses')} />
       {connected && owner === true && (
         <Btn
           variant="ghost"

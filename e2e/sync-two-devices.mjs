@@ -1,7 +1,7 @@
 // Chạy thử 2 máy (con + bố) và 1 máy lạ qua Firebase Emulator (npm run e2e:sync), luồng miễn phí:
 // bố mẹ nhập mã → con bấm Đồng ý → đồng bộ hai chiều; máy lạ dùng lại mã / bị con từ chối thì không vào được.
 //
-// Cần chạy trước (cửa sổ khác): npx firebase-tools emulators:start --only auth,firestore --project demo-homebeat
+// Cần chạy trước (cửa sổ khác): npm run emulators  (firebase-tools 15.40: bản 16 cần Java 25)
 // Cần Playwright + Chromium: npm i -D playwright && npx playwright install chromium
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -96,8 +96,21 @@ const fsGet = async (p) => (await fetch(`http://127.0.0.1:8080/v1/projects/demo-
     const codes = await fsGet('pairingCodes');
     if ((codes.documents || []).length) throw new Error('mã đã dùng chưa bị xóa');
   });
+  await step('Máy bố: tự đồng ý chia sẻ trước (chữ to, đọc to) → máy chủ ghi nhận', async () => {
+    await bo.goto(URL); await vis(bo, /Bố có đồng ý chia sẻ với các con không\?/).waitFor({ timeout: 15000 });
+    const before = (await fsGet('families')).documents[0].name.split('/').pop();
+    const m0 = await fsGet(`families/${before}/members`);
+    if (m0.documents.some((d) => d.fields.consentAt)) throw new Error('đã có đồng ý trước khi bố bấm');
+    await vis(bo, 'Bố đồng ý').click();
+    for (let i = 0; i < 30; i++) {
+      const m = await fsGet(`families/${before}/members`);
+      if (m.documents.some((d) => d.fields.consentAt)) return;
+      await bo.waitForTimeout(500);
+    }
+    throw new Error('máy chủ chưa có đồng ý của bố');
+  });
   await step('Máy bố: vào trang chủ (hướng dẫn) → bấm "ổn"', async () => {
-    await bo.goto(URL); await vis(bo, 'Hướng dẫn · 1/3').waitFor({ timeout: 15000 });
+    await vis(bo, 'Hướng dẫn · 1/3').waitFor({ timeout: 15000 });
     await vis(bo, 'Bỏ qua hướng dẫn').click(); await vis(bo, 'Con ơi, bố ổn').click();
     await vis(bo, /Đã báo cho các con lúc/).waitFor();
   });

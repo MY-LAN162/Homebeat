@@ -367,6 +367,18 @@ describe('đợt bảo mật 13/11: máy bố mẹ bị lợi dụng, mã kết 
     await assertFails(setDoc(fam('con', 'heartbeats', 'bo'), { at: 'x', uid: 'con' }));
   });
 
+  test('bố tự bấm đồng ý chia sẻ trên máy của bố (chỉ cho chính mình)', async () => {
+    const BO = { id: 'bo', name: 'Hùng', call: 'Bố', self: 'Con' };
+    const ME = { id: 'me', name: 'Thu', call: 'Mẹ', self: 'Con' };
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'families', FAM, 'members', 'bo'), BO);
+      await setDoc(doc(ctx.firestore(), 'families', FAM, 'members', 'me'), ME);
+    });
+    await assertSucceeds(updateDoc(fam('bo', 'members', 'bo'), { consentAt: '2026-12-25T01:00:00.000Z' }));
+    await assertFails(updateDoc(fam('bo', 'members', 'me'), { consentAt: '2026-12-25T01:00:00.000Z' }));
+    await assertFails(updateDoc(fam('bo', 'members', 'bo'), { allergies: 'không có' }));
+  });
+
   test('ảnh thuốc phải là ảnh nhúng, không phải đường link ra ngoài', async () => {
     await assertFails(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'https://ke-gian.example/theo-doi.jpg' }));
     await assertSucceeds(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'data:image/jpeg;base64,/9j/4AAQ' }));

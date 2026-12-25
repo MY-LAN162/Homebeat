@@ -3,12 +3,14 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Back, Btn, Card, H1, Screen, SpeakButton, T } from '../../components/ui';
+import { confirm } from '../../services/dialog';
 import { goBack } from '../../services/nav';
-import { useCurrentMember } from '../../state/store';
+import { useCurrentMember, useStore } from '../../state/store';
 import { colors } from '../../theme';
 
 export default function ParentDevices() {
   const m = useCurrentMember();
+  const { leaveFamily } = useStore();
   const kids = m?.self.toLowerCase() ?? 'con';
   const callName = m?.call.toLowerCase() ?? 'bố mẹ';
   const warn = `Không đọc mã số nào cho người gọi điện thoại, kể cả người xưng là ${kids}. An Tâm và các ${kids} không bao giờ hỏi mã qua điện thoại.`;
@@ -31,6 +33,21 @@ export default function ParentDevices() {
       </Card>
       <View style={{ flex: 1 }} />
       <Btn variant="ghost" label="Quyền riêng tư" size={16} onPress={() => router.push('/privacy')} />
+      <Btn
+        variant="ghost"
+        label={`${m?.call ?? 'Bố'} không muốn chia sẻ nữa`}
+        size={16}
+        onPress={async () => {
+          const ok = await confirm(
+            'Rút lại đồng ý?',
+            `Máy này sẽ rời khỏi gia đình, không gửi gì cho các ${kids} nữa và xóa dữ liệu trên máy. Nhắc thuốc trên máy này cũng dừng.`,
+            'Rút lại',
+          );
+          if (!ok) return;
+          await leaveFamily().catch(() => undefined);
+          router.replace('/');
+        }}
+      />
     </Screen>
   );
 }

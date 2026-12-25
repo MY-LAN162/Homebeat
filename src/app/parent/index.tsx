@@ -32,10 +32,13 @@ export default function ParentHome() {
     return () => clearTimeout(t);
   }, [okLeft, m, checkin]);
   // Lần đầu mở: hiện hướng dẫn 3 bước.
-  const needGuide = !!m && !data.guideSeen;
+  // Trước hết: chính bố mẹ đồng ý chia sẻ (thông tin sức khỏe là dữ liệu nhạy cảm). Sau đó mới hướng dẫn.
+  const needConsent = !!m && !m.consentAt;
+  const needGuide = !!m && !!m.consentAt && !data.guideSeen;
   useEffect(() => {
-    if (needGuide) router.push('/parent/guide');
-  }, [needGuide]);
+    if (needConsent) router.replace('/parent/consent');
+    else if (needGuide) router.push('/parent/guide');
+  }, [needConsent, needGuide]);
   if (!m) {
     return (
       <Screen>

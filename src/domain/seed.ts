@@ -41,9 +41,9 @@ export function demoData(now: Date): AppData {
       {
         id: 'bo', name: 'Hùng', call: 'Bố', self: 'Con', phone: '',
         birthYear: 1954, conditions: ['Huyết áp cao', 'Tiểu đường'], allergies: 'Penicillin', bloodType: 'O+',
-        hospital: 'BV Chợ Rẫy, khoa Tim mạch',
+        hospital: 'BV Chợ Rẫy, khoa Tim mạch', consentAt: new Date(now.getTime() - 20 * 86400_000).toISOString(),
       },
-      { id: 'me', name: 'Thu', call: 'Mẹ', self: 'Con', phone: '' },
+      { id: 'me', name: 'Thu', call: 'Mẹ', self: 'Con', phone: '', consentAt: new Date(now.getTime() - 20 * 86400_000).toISOString() },
     ],
     caregivers: [
       { id: 'ha', name: 'Hà', phone: '', order: 1 },

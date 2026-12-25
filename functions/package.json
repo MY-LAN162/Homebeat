@@ -10,7 +10,7 @@
     "test": "npm run build && node --test \"lib/functions/src/*.test.js\"",
     "serve": "npm run build && firebase emulators:start --only functions,firestore,auth",
     "deploy": "firebase deploy --only functions",
-    "test:rules": "npm run build && firebase emulators:exec --only firestore --project demo-homebeat \"node --test lib/functions/rules-test/*.test.js\""
+    "test:rules": "npm run build && npx --yes firebase-tools@15.40.0 emulators:exec --only firestore --project demo-homebeat \"node --test lib/functions/rules-test/*.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",

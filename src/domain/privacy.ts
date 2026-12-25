@@ -2,14 +2,18 @@
 // Dùng chung cho màn hình trong app và file PRIVACY.md (scripts/privacy-md.mjs).
 
 /** Đổi nội dung chính sách thì tăng số này: người dùng sẽ được hỏi đồng ý lại. */
-export const PRIVACY_VERSION = 3;
-export const PRIVACY_UPDATED = '13/11/2026';
+export const PRIVACY_VERSION = 4;
+export const PRIVACY_UPDATED = '25/12/2026';
+/** Đơn vị cung cấp và email liên hệ: ĐIỀN TRƯỚC KHI PHÁT HÀNH (chưa có thông tin chính thức). */
+export const OPERATOR = '[Tên công ty, mã số doanh nghiệp, địa chỉ]';
+export const CONTACT = '[email liên hệ bảo vệ dữ liệu]';
 
 /** Tóm tắt ngắn trên màn hình xin đồng ý. */
 export const PRIVACY_SUMMARY: string[] = [
   'An Tâm lưu thông tin sức khỏe của bố mẹ (thuốc, giờ uống, huyết áp, điểm danh, triệu chứng; bệnh nền, dị ứng, nhóm máu, thẻ BHYT nếu bạn điền) và vị trí khi bấm SOS.',
   'Chỉ các máy trong gia đình mà bạn bấm "Đồng ý" mới xem được. Nhóm làm app không bán, không quảng cáo bằng dữ liệu này.',
   'Dữ liệu lưu trên điện thoại và trên máy chủ Google Firebase (khu vực Singapore) để các máy đồng bộ với nhau.',
+  'Bố mẹ tự bấm "Đồng ý" trên máy của mình trước khi máy gửi thông tin cho các con. Không có quảng cáo, không theo dõi hành vi, không bán dữ liệu.',
   'Bạn có thể xóa toàn bộ dữ liệu gia đình bất cứ lúc nào trong Cài đặt.',
 ];
 
@@ -25,7 +29,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       'Tên, cách xưng hô, số điện thoại của bố mẹ và người nhận cảnh báo (do con nhập).',
       'Thuốc, giờ uống, việc đã uống / bỏ qua, số viên còn lại.',
       'Điểm danh mỗi ngày, mức khỏe và triệu chứng bố mẹ tự báo; số đo huyết áp, nhịp tim.',
-      'Hồ sơ sức khỏe nếu bạn điền: năm sinh, bệnh nền, dị ứng, nhóm máu, số thẻ bảo hiểm y tế, nơi khám quen, địa chỉ nhà.',
+      'Hồ sơ sức khỏe nếu bạn điền: năm sinh, bệnh nền, dị ứng, nhóm máu, số thẻ bảo hiểm y tế, nơi khám quen, địa chỉ nhà. Hồ sơ chỉ lưu trên máy của con cho tới khi chính bố/mẹ bấm "Đồng ý" trên máy của mình.',
       'Ảnh viên thuốc do con chụp (thu nhỏ, lưu cùng thông tin thuốc để máy bố mẹ hiện khi đến giờ uống).',
       'Ảnh đơn thuốc: máy đọc chữ ngay trên điện thoại (Google ML Kit / Apple Vision), ảnh không được gửi lên máy chủ và không được lưu lại; chỉ lưu tên thuốc, giờ uống sau khi bạn kiểm tra.',
       'Vị trí của bố mẹ, chỉ khi bố mẹ bấm SOS.',
@@ -51,6 +55,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     items: [
       'Trên điện thoại của từng người trong gia đình.',
       'Trên máy chủ Google Firebase (Firestore, khu vực Singapore), dữ liệu được mã hóa khi truyền và khi lưu theo tiêu chuẩn của Google.',
+      'Vì máy chủ đặt ở Singapore, dữ liệu được chuyển ra ngoài Việt Nam. Chúng tôi lập hồ sơ đánh giá chuyển dữ liệu ra nước ngoài theo quy định và chỉ chuyển phần cần để các máy trong gia đình đồng bộ.',
       'Chỉ các máy đã được người trong gia đình bấm "Đồng ý" mới đọc được. Luật bảo mật trên máy chủ chặn mọi người khác.',
     ],
   },
@@ -82,6 +87,9 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   },
   {
     title: '7. Liên hệ',
-    items: ['Thắc mắc về dữ liệu: [email liên hệ của nhóm phát triển].'],
+    items: [
+      `Đơn vị chịu trách nhiệm xử lý dữ liệu: ${OPERATOR}.`,
+      `Thắc mắc, yêu cầu xem / sửa / xóa dữ liệu, rút lại đồng ý: ${CONTACT}. Chúng tôi trả lời trong 7 ngày làm việc.`,
+    ],
   },
 ];

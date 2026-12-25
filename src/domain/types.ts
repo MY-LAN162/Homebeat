@@ -36,6 +36,11 @@ export interface Member {
   hospital?: string;
   /** Địa chỉ nhà (để báo cấp cứu). */
   address?: string;
+  /**
+   * Lúc chính bố/mẹ bấm "đồng ý chia sẻ" trên máy của mình (ISO). Chưa có thì hồ sơ sức khỏe
+   * (bệnh nền, dị ứng, BHYT...) chỉ nằm trên máy của con, không gửi lên máy chủ.
+   */
+  consentAt?: string;
 }
 
 /** Người nhận cảnh báo (con, cháu, hàng xóm). Thứ tự gọi theo `order`. */

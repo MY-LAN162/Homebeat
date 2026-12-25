@@ -189,6 +189,36 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 1. **Miễn phí, làm trước:** Expo (build file cài Android, 30 lần/tháng miễn phí) → Firebase gói Spark (đồng bộ 2 máy, đưa trang web lên `*.web.app`) → thử trên điện thoại thật, sửa lỗi.
 2. **Tốn phí, làm cuối cùng:** Google Play Console (25 USD, một lần: thanh toán, mã giới thiệu, lên Google Play) · Apple Developer (99 USD/năm: bản iPhone) · Firebase Blaze (trả theo dùng: Cloud Functions báo đúng giờ hơn, kiểm tra hóa đơn) · tên miền riêng (vd antam.vn) · xin Apple quyền "Critical Alerts" cho SOS (đi kèm Apple Developer).
 
+## Pháp lý và quyền riêng tư (25/12/2026)
+
+- **Bố mẹ tự đồng ý trên máy của mình** (`src/app/parent/consent.tsx`, lời trong `src/domain/consent.ts`).
+  - Vào gia đình xong, máy bố mẹ hiện màn hình chữ to, tự đọc to: máy sẽ gửi gì cho các con, chỉ người nhà xem, đổi ý lúc nào cũng được.
+  - "Bố đồng ý" ghi `consentAt` vào hồ sơ của chính bố. "Bố chưa đồng ý" rời gia đình.
+  - Rút lại đồng ý: màn hình "Con đổi điện thoại?" › "không muốn chia sẻ nữa".
+- **Hồ sơ sức khỏe chờ đồng ý** (bệnh nền, dị ứng, nhóm máu, BHYT, địa chỉ…).
+  - Hồ sơ chỉ nằm trên máy của con. `toDoc` không gửi lên máy chủ khi chưa có `consentAt`, và `mergeRemote` giữ hồ sơ trên máy khi bản máy chủ chưa có.
+  - Bố bấm đồng ý thì máy con tự gửi hồ sơ lên.
+  - Màn hình chi tiết bố mẹ ghi rõ "Hồ sơ chỉ lưu trên máy này cho tới khi bố đồng ý".
+  - Luật máy chủ: máy bố mẹ chỉ ghi được `consentAt` của chính mình.
+- **Điều khoản sử dụng** (`src/domain/terms.ts`, màn hình `/terms`, file `TERMS.md`). Gồm:
+  - App không phải thiết bị y tế, không thay cấp cứu (gọi 115).
+  - Thông báo có thể trễ hoặc không đến; giới hạn trách nhiệm.
+  - Gia đình, mã kết nối, không theo dõi người khác khi họ không biết.
+  - Gói cước, dùng thử, hủy và hoàn tiền qua Google Play / App Store; mã giới thiệu.
+  - Nội dung máy tự tạo (đọc đơn, chuyển giọng nói) có thể sai.
+  - Xóa dữ liệu, khiếu nại.
+- **Màn hình xin đồng ý** dẫn tới cả chính sách lẫn điều khoản. Chính sách lên **bản 4**, nên người dùng được hỏi đồng ý lại. Bản 4 thêm: chuyển dữ liệu ra nước ngoài (máy chủ Singapore), bố mẹ tự đồng ý, đơn vị chịu trách nhiệm, thời hạn trả lời 7 ngày.
+- **Trang web công khai** (`npm run privacy-md` tạo cùng lúc với PRIVACY.md, TERMS.md): `landing/chinh-sach.html`, `landing/dieu-khoan.html`, `landing/xoa-du-lieu.html`. Google Play và App Store yêu cầu có link chính sách và link xóa dữ liệu.
+- **Giấy phép mã nguồn mở** (`npm run licenses`, màn hình Cài đặt › Giấy phép mã nguồn mở).
+  - Kết quả kiểm tra: 961 thư viện, đều cho dùng thương mại (MIT 720, Apache-2.0 140, ISC, BSD, MPL-2.0 cho lightningcss, CC-BY-4.0 cho caniuse-lite).
+  - `node-forge` có hai giấy phép: dùng theo giấy phép BSD.
+  - Không có thư viện GPL, AGPL hay không rõ giấy phép.
+- **Âm SOS tự tạo bằng công thức** (`scripts/make-sos-sound.py`): hai nốt Si5 - Fa#5 lặp 7 lần, 6,2 giây. Không lấy từ nguồn nào, nên không vướng bản quyền.
+- Firebase CLI bản 16 cần Java 25, máy này có Java 21, nên các lệnh dùng `firebase-tools@15.40.0` (`npm run emulators`, `test:rules`).
+- **Cần Lan điền trước khi phát hành:** `OPERATOR` (tên công ty, mã số doanh nghiệp, địa chỉ) và `CONTACT` (email bảo vệ dữ liệu) trong `src/domain/privacy.ts`, rồi chạy `npm run privacy-md`. Hiện đang để chỗ trống `[...]`, mình không tự điền.
+- **Còn phải làm với luật sư hoặc cơ quan nhà nước:** hồ sơ đánh giá tác động xử lý dữ liệu và hồ sơ chuyển dữ liệu ra nước ngoài (Nghị định 13/2023, Luật Bảo vệ dữ liệu cá nhân), người phụ trách bảo vệ dữ liệu, thông báo với Bộ Công Thương nếu bán hàng, tra và đăng ký nhãn hiệu "An Tâm", thành lập doanh nghiệp, hóa đơn và thuế.
+- Đã chạy: 124 kiểm thử app, `test:rules` 29/29, `npm run e2e` 49/49, `npm run e2e:sync` 21/21 (có bước bố tự đồng ý).
+
 ## Cảnh báo đợt 3 (13/11/2026): chắc chắn hơn khi mất mạng hoặc tắt app
 
 - **Gửi lại thông báo khi mất mạng** (`src/services/outbox.ts`, `src/domain/outbox.ts`).

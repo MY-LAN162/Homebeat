@@ -20,6 +20,7 @@ export default function Consent() {
           <T key={s} size={16}>• {s}</T>
         ))}
         <Btn variant="ghost" label="Xem đầy đủ chính sách quyền riêng tư" height={44} size={15} onPress={() => router.push('/privacy')} />
+        <Btn variant="ghost" label="Xem điều khoản sử dụng" height={44} size={15} onPress={() => router.push('/terms')} />
       </Card>
       <Pressable
         accessibilityRole="checkbox"
@@ -44,7 +45,7 @@ export default function Consent() {
           {ok && <T size={18} weight="700" color={colors.white}>✓</T>}
         </View>
         <T size={16} style={{ flex: 1 }}>
-          Tôi đồng ý. Nếu tôi cài cho bố mẹ, tôi đã giải thích và hỏi ý kiến bố mẹ.
+          Tôi đồng ý với Chính sách quyền riêng tư và Điều khoản sử dụng. Nếu tôi cài cho bố mẹ, tôi sẽ giải thích cho bố mẹ; bố mẹ sẽ tự bấm đồng ý trên máy của bố mẹ.
         </T>
       </Pressable>
       <View style={{ flex: 1 }} />

@@ -1,12 +1,13 @@
 # Chính sách quyền riêng tư — An Tâm
 
-Phiên bản 3, cập nhật 13/11/2026. **Bản nháp — cần luật sư xem lại trước khi phát hành** (thông tin sức khỏe là dữ liệu cá nhân nhạy cảm theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân).
+Phiên bản 4, cập nhật 25/12/2026. **Bản nháp — cần luật sư xem lại trước khi phát hành** (thông tin sức khỏe là dữ liệu cá nhân nhạy cảm theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân).
 
 ## Tóm tắt
 
 - An Tâm lưu thông tin sức khỏe của bố mẹ (thuốc, giờ uống, huyết áp, điểm danh, triệu chứng; bệnh nền, dị ứng, nhóm máu, thẻ BHYT nếu bạn điền) và vị trí khi bấm SOS.
 - Chỉ các máy trong gia đình mà bạn bấm "Đồng ý" mới xem được. Nhóm làm app không bán, không quảng cáo bằng dữ liệu này.
 - Dữ liệu lưu trên điện thoại và trên máy chủ Google Firebase (khu vực Singapore) để các máy đồng bộ với nhau.
+- Bố mẹ tự bấm "Đồng ý" trên máy của mình trước khi máy gửi thông tin cho các con. Không có quảng cáo, không theo dõi hành vi, không bán dữ liệu.
 - Bạn có thể xóa toàn bộ dữ liệu gia đình bất cứ lúc nào trong Cài đặt.
 
 ## 1. Chúng tôi thu thập gì
@@ -14,7 +15,7 @@ Phiên bản 3, cập nhật 13/11/2026. **Bản nháp — cần luật sư xem 
 - Tên, cách xưng hô, số điện thoại của bố mẹ và người nhận cảnh báo (do con nhập).
 - Thuốc, giờ uống, việc đã uống / bỏ qua, số viên còn lại.
 - Điểm danh mỗi ngày, mức khỏe và triệu chứng bố mẹ tự báo; số đo huyết áp, nhịp tim.
-- Hồ sơ sức khỏe nếu bạn điền: năm sinh, bệnh nền, dị ứng, nhóm máu, số thẻ bảo hiểm y tế, nơi khám quen, địa chỉ nhà.
+- Hồ sơ sức khỏe nếu bạn điền: năm sinh, bệnh nền, dị ứng, nhóm máu, số thẻ bảo hiểm y tế, nơi khám quen, địa chỉ nhà. Hồ sơ chỉ lưu trên máy của con cho tới khi chính bố/mẹ bấm "Đồng ý" trên máy của mình.
 - Ảnh viên thuốc do con chụp (thu nhỏ, lưu cùng thông tin thuốc để máy bố mẹ hiện khi đến giờ uống).
 - Ảnh đơn thuốc: máy đọc chữ ngay trên điện thoại (Google ML Kit / Apple Vision), ảnh không được gửi lên máy chủ và không được lưu lại; chỉ lưu tên thuốc, giờ uống sau khi bạn kiểm tra.
 - Vị trí của bố mẹ, chỉ khi bố mẹ bấm SOS.
@@ -36,6 +37,7 @@ Phiên bản 3, cập nhật 13/11/2026. **Bản nháp — cần luật sư xem 
 
 - Trên điện thoại của từng người trong gia đình.
 - Trên máy chủ Google Firebase (Firestore, khu vực Singapore), dữ liệu được mã hóa khi truyền và khi lưu theo tiêu chuẩn của Google.
+- Vì máy chủ đặt ở Singapore, dữ liệu được chuyển ra ngoài Việt Nam. Chúng tôi lập hồ sơ đánh giá chuyển dữ liệu ra nước ngoài theo quy định và chỉ chuyển phần cần để các máy trong gia đình đồng bộ.
 - Chỉ các máy đã được người trong gia đình bấm "Đồng ý" mới đọc được. Luật bảo mật trên máy chủ chặn mọi người khác.
 
 ## 4. Bên thứ ba liên quan
@@ -60,6 +62,7 @@ Phiên bản 3, cập nhật 13/11/2026. **Bản nháp — cần luật sư xem 
 
 ## 7. Liên hệ
 
-- Thắc mắc về dữ liệu: [email liên hệ của nhóm phát triển].
+- Đơn vị chịu trách nhiệm xử lý dữ liệu: [Tên công ty, mã số doanh nghiệp, địa chỉ].
+- Thắc mắc, yêu cầu xem / sửa / xóa dữ liệu, rút lại đồng ý: [email liên hệ bảo vệ dữ liệu]. Chúng tôi trả lời trong 7 ngày làm việc.
 
 _File này được tạo tự động từ `src/domain/privacy.ts` (lệnh `npm run privacy-md`). Sửa nội dung ở đó, không sửa trực tiếp file này._

@@ -67,6 +67,11 @@ export default function MemberDetail() {
           <T size={16} weight="700" style={{ flex: 1 }}>Hồ sơ sức khỏe</T>
           <Btn variant="secondary" label={hasHealth(m) ? 'Sửa' : 'Điền hồ sơ'} height={40} size={14} onPress={() => router.push({ pathname: '/child/member-edit', params: { id: m.id } })} />
         </View>
+        {!m.consentAt && !!data.familyId && !data.demo && (
+          <T size={13} color={colors.blueDark}>
+            Hồ sơ chỉ lưu trên máy này. Khi {m.call.toLowerCase()} bấm “Đồng ý” trên máy của {m.call.toLowerCase()}, cả nhà và màn hình SOS mới thấy.
+          </T>
+        )}
         {hasHealth(m) ? (
           healthLines(m, now).map((l) => (
             <T key={l} size={14} color={l.startsWith('Dị ứng') && m.allergies ? colors.amberDark : colors.ink} weight={l.startsWith('Dị ứng') && m.allergies ? '700' : '400'}>{l}</T>

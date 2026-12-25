@@ -1,7 +1,7 @@
 // Tạo PRIVACY.md từ nội dung chính sách trong app (src/domain/privacy.ts), để hai bản luôn giống nhau.
 // Chạy: node --experimental-strip-types scripts/privacy-md.mjs
 import fs from 'node:fs';
-const { PRIVACY_SECTIONS, PRIVACY_SUMMARY, PRIVACY_UPDATED, PRIVACY_VERSION } = await import('../src/domain/privacy.ts');
+const { PRIVACY_SECTIONS, PRIVACY_SUMMARY, PRIVACY_UPDATED, PRIVACY_VERSION, OPERATOR, CONTACT } = await import('../src/domain/privacy.ts');
 const lines = [
   '# Chính sách quyền riêng tư — An Tâm',
   '',
@@ -17,3 +17,18 @@ const lines = [
 ];
 fs.writeFileSync('PRIVACY.md', lines.join('\n'));
 console.log('Đã tạo PRIVACY.md');
+const { termsSections, TERMS_UPDATED } = await import('../src/domain/terms.ts');
+const TERMS_SECTIONS = termsSections({ OPERATOR, CONTACT });
+fs.writeFileSync(
+  'TERMS.md',
+  [
+    '# Điều khoản sử dụng — An Tâm',
+    '',
+    `Cập nhật ${TERMS_UPDATED}. **Bản nháp — cần luật sư xem lại trước khi phát hành.**`,
+    '',
+    ...TERMS_SECTIONS.flatMap((sec) => [`## ${sec.title}`, '', ...sec.items.map((i) => `- ${i}`), '']),
+    '_File này được tạo tự động từ `src/domain/terms.ts` (lệnh `npm run privacy-md`)._',
+    '',
+  ].join('\n'),
+);
+console.log('Đã tạo TERMS.md');
