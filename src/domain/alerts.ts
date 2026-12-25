@@ -80,7 +80,7 @@ export function memberAlerts(data: AppData, member: Member, realNow: Date): Fami
       level: 'warn',
       kind: 'no-checkin',
       title: `${name} chưa điểm danh hôm nay`,
-      detail: `Quá ${s.checkinBy} chưa bấm "ổn"`,
+      detail: `Đã quá ${s.checkinBy} mà ${member.call.toLowerCase()} chưa bấm “ổn”`,
     });
   }
   const lastCheckin = todaysCheckins[todaysCheckins.length - 1];
@@ -122,7 +122,7 @@ export function memberAlerts(data: AppData, member: Member, realNow: Date): Fami
         memberId: member.id,
         level: 'warn',
         kind: 'no-signal',
-        title: `Mất tín hiệu từ máy của ${member.call.toLowerCase()} ${formatDuration(mins)}`,
+        title: `Máy của ${member.call.toLowerCase()} mất tín hiệu đã ${formatDuration(mins)}`,
         detail: member.battery != null ? `Pin lần cuối ${member.battery}%` : undefined,
       });
     } else if (member.battery != null && member.battery <= LOW_BATTERY && mins < 60) {

@@ -36,7 +36,7 @@ function steps(m: Member): Step[] {
   return [
     {
       title: `Mỗi sáng, bấm nút trắng`,
-      body: `Bấm một lần để các ${kids} biết hôm nay ${call} vẫn ổn. Không bấm, các ${kids} sẽ lo.`,
+      body: `Bấm một lần vào nút “${okLabel(m)}” để các ${kids} biết hôm nay ${call} vẫn ổn. Nếu quên bấm, các ${kids} sẽ lo và gọi hỏi thăm.`,
       demo: () => (
         <View style={{ backgroundColor: colors.green, borderRadius: 22, padding: 18 }}>
           <FakeButton label={okLabel(m)} bg={colors.white} fg={colors.green} />
@@ -50,7 +50,7 @@ function steps(m: Member): Step[] {
     },
     {
       title: 'Cần giúp gấp: giữ nút đỏ',
-      body: `Giữ nút đỏ 3 giây, máy sẽ gọi cho các ${kids} và gửi vị trí của ${call}. Lỡ bấm nhầm thì bấm nút trắng để hủy.`,
+      body: `Giữ chặt nút đỏ 3 giây, máy sẽ gọi ${kids} và báo vị trí của ${call} lên máy của các ${kids}. Lỡ bấm nhầm thì bấm nút trắng để hủy.`,
       demo: () => <FakeButton label={`SOS · Gọi các ${kids}`} bg={colors.red} fg={colors.white} />,
     },
   ];

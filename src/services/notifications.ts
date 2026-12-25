@@ -2,7 +2,7 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { medPrompt } from '../domain/address';
+import { medPrompt, tookLabel } from '../domain/address';
 import { LEVEL_CHANNEL, levelOf, SOS_SOUND, type NotifyLevel } from '../domain/levels';
 import { doseReminderPlan, followUps, visitReminders } from '../domain/reminders';
 import { pillsText, slotsForDay, type DoseSlot } from '../domain/schedule';
@@ -157,7 +157,7 @@ export async function rescheduleMedReminders(data: AppData): Promise<number> {
   const plan = doseReminderPlan(data, member.id, now);
   const content = (slot: DoseSlot) => ({
     title: medPrompt(member),
-    body: `${slot.time} · ${slot.meds.map((m) => m.name).join(', ')} · ${pillsText(slot.pills)}`,
+    body: `Uống ${pillsText(slot.pills)}: ${slot.meds.map((m) => m.name).join(', ')}. Uống xong ${member.call.toLowerCase()} bấm “${tookLabel(member)}”.`,
     data: { kind: 'dose', time: slot.time, date: slot.date },
     categoryIdentifier: DOSE_CATEGORY,
   });
@@ -184,8 +184,8 @@ export async function rescheduleMedReminders(data: AppData): Promise<number> {
     const slot = slotsForDay(data.medications, data.doseLogs, member.id, f.at, now, data.settings.lateMinutes).find((s) => s.time === f.time);
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: `Nhắc lại: ${medPrompt(member)}`,
-        body: `Thuốc ${f.time}${slot ? ` · ${pillsText(slot.pills)}` : ''}. Uống xong ${member.call.toLowerCase()} bấm "Đã uống" nhé.`,
+        title: `${member.call} ơi, ${member.call.toLowerCase()} chưa uống thuốc ${f.time}`,
+        body: `${slot ? `${pillsText(slot.pills)}. ` : ''}Uống xong ${member.call.toLowerCase()} bấm “${tookLabel(member)}” nhé.`,
         data: { kind: 'dose', time: f.time, date: f.date, followUp: f.n },
         categoryIdentifier: DOSE_CATEGORY,
       },

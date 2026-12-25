@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius } from '../theme';
-import { speak } from '../services/speech';
+import { speak, stopSpeaking } from '../services/speech';
 
 /** Cỡ chữ của máy này (1 = bình thường). Chọn trong Cài đặt › Cỡ chữ. */
 export const TextScale = createContext(1);
@@ -48,7 +48,7 @@ export function Screen({
 export function H1({ children, size = 28, color = colors.ink }: { children: ReactNode; size?: number; color?: string }) {
   const k = useK();
   return (
-    <Text accessibilityRole="header" style={{ fontSize: size * k, lineHeight: size * k * 1.25, fontWeight: '700', color, fontFamily: 'serif' }}>
+    <Text maxFontSizeMultiplier={1.3} accessibilityRole="header" style={{ fontSize: size * k, lineHeight: size * k * 1.25, fontWeight: '700', color, fontFamily: 'serif' }}>
       {children}
     </Text>
   );
@@ -68,7 +68,7 @@ export function T({
   style?: StyleProp<TextStyle>;
 }) {
   const k = useK();
-  return <Text style={[{ fontSize: size * k, lineHeight: size * k * 1.45, color, fontWeight: weight }, style]}>{children}</Text>;
+  return <Text maxFontSizeMultiplier={1.3} style={[{ fontSize: size * k, lineHeight: size * k * 1.45, color, fontWeight: weight }, style]}>{children}</Text>;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -129,7 +129,7 @@ export function Btn({
       ]}
     >
       {icon}
-      <Text style={{ color: disabled ? colors.muted : v.fg, fontSize: size * k, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ color: disabled ? colors.muted : v.fg, fontSize: size * k, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -143,21 +143,33 @@ export function Chip({ label, on, onPress, size = 15 }: { label: string; on: boo
       onPress={onPress}
       style={[styles.chip, { backgroundColor: on ? colors.green : colors.white, borderColor: on ? colors.green : colors.chipLine }]}
     >
-      <Text style={{ fontSize: size * k, fontWeight: '600', color: on ? colors.white : colors.ink }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ fontSize: size * k, fontWeight: '600', color: on ? colors.white : colors.ink }}>{label}</Text>
     </Pressable>
   );
 }
 
 /** Nút đọc to nội dung bằng giọng tiếng Việt. */
 export function SpeakButton({ text, label = 'Đọc to' }: { text: string; label?: string }) {
+  const k = useK();
+  const [on, setOn] = useState(false);
+  // Rời màn hình thì thôi đọc.
+  useEffect(() => () => stopSpeaking(), []);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Đọc to màn hình này"
-      onPress={() => speak(text)}
-      style={({ pressed }) => [styles.speak, { opacity: pressed ? 0.8 : 1 }]}
+      accessibilityLabel={on ? 'Dừng đọc' : `${label}: ${text.slice(0, 60)}`}
+      onPress={() => {
+        if (on) {
+          stopSpeaking();
+          setOn(false);
+          return;
+        }
+        setOn(true);
+        speak(text, { onDone: () => setOn(false) });
+      }}
+      style={({ pressed }) => [styles.speak, { opacity: pressed ? 0.8 : 1, backgroundColor: on ? colors.greenDark : colors.green }]}
     >
-      <Text style={{ color: colors.white, fontSize: 18, fontWeight: '700' }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ color: colors.white, fontSize: 18 * k, fontWeight: '700' }}>{on ? '■ Dừng' : `🔊 ${label}`}</Text>
     </Pressable>
   );
 }
@@ -177,6 +189,7 @@ export function HoldButton({
   onComplete: () => void;
   ms?: number;
 }) {
+  const k = useK();
   const [progress] = useState(() => new Animated.Value(0));
   const anim = useRef<Animated.CompositeAnimation | null>(null);
 
@@ -210,7 +223,7 @@ export function HoldButton({
         style={styles.hold}
       >
         <Animated.View style={[StyleSheet.absoluteFill, { width, backgroundColor: colors.redDark }]} />
-        <Text style={{ color: colors.white, fontSize: 26, fontWeight: '700' }}>{label}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={{ color: colors.white, fontSize: 26 * k, fontWeight: '700', textAlign: 'center' }}>{label}</Text>
       </Pressable>
       <T size={16} color={colors.muted} style={{ textAlign: 'center' }}>
         {hint}
@@ -264,7 +277,7 @@ export function Stepper({
       onPressOut={stop}
       style={[styles.step, filled ? { backgroundColor: colors.green, borderColor: colors.green } : null]}
     >
-      <Text style={{ fontSize: 30, fontWeight: '700', color: filled ? colors.white : colors.ink }}>{txt}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 30 * k, fontWeight: '700', color: filled ? colors.white : colors.ink }}>{txt}</Text>
     </Pressable>
   );
   const k = useK();
@@ -276,7 +289,7 @@ export function Stepper({
       </View>
       {btn('−', -1, false)}
       {typing !== undefined ? (
-        <TextInput
+        <TextInput maxFontSizeMultiplier={1.3}
           autoFocus
           accessibilityLabel={`Gõ ${label}`}
           keyboardType="number-pad"
@@ -296,7 +309,7 @@ export function Stepper({
         />
       ) : (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}. Bấm để gõ số`} onPress={() => setTyping(String(value))}>
-          <Text accessibilityLiveRegion="polite" style={{ width: 72, textAlign: 'center', fontSize: 32 * k, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline', textDecorationStyle: 'dotted' }}>
+          <Text maxFontSizeMultiplier={1.3} accessibilityLiveRegion="polite" style={{ width: 72, textAlign: 'center', fontSize: 32 * k, fontWeight: '700', color: colors.ink, textDecorationLine: 'underline', textDecorationStyle: 'dotted' }}>
             {value}
           </Text>
         </Pressable>
@@ -321,8 +334,8 @@ export function Back({ onPress, label = 'Quay lại' }: { onPress: () => void; l
       hitSlop={8}
       style={({ pressed }) => [styles.back, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <Text style={{ fontSize: 26, color: colors.ink, marginTop: -3 }}>‹</Text>
-      <Text style={{ fontSize: 16 * k, fontWeight: '600', color: colors.ink }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 26 * k, color: colors.ink, marginTop: -3 }}>‹</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 16 * k, fontWeight: '600', color: colors.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -330,9 +343,9 @@ export function Back({ onPress, label = 'Quay lại' }: { onPress: () => void; l
 const styles = StyleSheet.create({
   screen: { padding: 20, gap: 14, flexGrow: 1 },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 16, gap: 8 },
-  btn: { borderRadius: radius.md, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  speak: { height: 52, paddingHorizontal: 18, borderRadius: 26, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
+  chip: { minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  speak: { minHeight: 52, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 26, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
   hold: { height: 84, borderRadius: radius.lg, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   step: { width: 56, height: 56, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   back: { height: 48, paddingLeft: 12, paddingRight: 16, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, alignSelf: 'flex-start' },
@@ -361,7 +374,7 @@ export function Field({
   return (
     <View style={{ gap: 6 }}>
       <T size={14} weight="600">{label}</T>
-      <TextInput
+      <TextInput maxFontSizeMultiplier={1.3}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}

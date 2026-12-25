@@ -11,7 +11,13 @@ const SHIM = "\n(function () {\n  var realLoc = window.location, realHist = wind
 export function makeTestPage(dir) {
   const jsDir = path.join(dir, 'web-demo/_expo/static/js/web');
   const file = fs.readdirSync(jsDir).find((f) => f.startsWith('entry-') && f.endsWith('.js'));
-  const js = fs.readFileSync(path.join(jsDir, file), 'utf8');
+  let js = fs.readFileSync(path.join(jsDir, file), 'utf8');
+  // Trang dùng thử chỉ có 1 file: nhúng font biểu tượng (Ionicons) thẳng vào mã, không tải từ đường dẫn riêng.
+  js = js.replace(/["'](\/assets\/[^"']+\.ttf)["']/g, (all, rel) => {
+    const f = path.join(dir, 'web-demo', rel);
+    if (!fs.existsSync(f)) return all;
+    return JSON.stringify('data:font/ttf;base64,' + fs.readFileSync(f).toString('base64'));
+  });
   if (js.toLowerCase().includes('</script')) throw new Error('Mã app có chuỗi </script, không nhúng được');
   const html = [
     '<title>An Tâm</title>',

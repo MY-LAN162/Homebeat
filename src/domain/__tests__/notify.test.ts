@@ -27,8 +27,8 @@ describe('ba mức thông báo', () => {
 
 describe('con báo cho bố mẹ', () => {
   it('con đã thấy SOS và lời nhắn dùng cách xưng hô của gia đình', () => {
-    expect(sosAckPush(bo, 'Hà').title).toBe('Con Hà đã thấy');
-    expect(sosAckPush(bo, 'Hà').body).toContain('Bố giữ máy bên cạnh');
+    expect(sosAckPush(bo, 'Hà').title).toBe('Con Hà đã thấy SOS của bố');
+    expect(sosAckPush(bo, 'Hà').body).toContain('Bố để điện thoại bên cạnh');
     const msg = messagePush(bo, 'Hà', 'Bố nhớ uống thuốc nhé');
     expect(msg.title).toBe('Con Hà nhắn bố');
     expect(msg.body).toBe('“Bố nhớ uống thuốc nhé”');

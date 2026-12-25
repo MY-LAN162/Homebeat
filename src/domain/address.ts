@@ -13,9 +13,9 @@ export function partOfDay(d: Date): string {
   return 'buổi tối';
 }
 
-/** "Chào buổi sáng, bố Hùng" */
-export function greeting(m: Pick<Member, 'call' | 'name'>, now: Date): string {
-  return `Chào ${partOfDay(now)}, ${callLower(m)} ${m.name}`;
+/** "Con chào bố, chúc bố buổi sáng vui khỏe" (con không gọi tên bố mẹ; app nói bằng giọng của con). */
+export function greeting(m: Pick<Member, 'call' | 'self'>, now: Date): string {
+  return `${m.self} chào ${callLower(m)}, chúc ${callLower(m)} ${partOfDay(now)} vui khỏe`;
 }
 
 /** Nút điểm danh: "Con ơi, bố ổn" */

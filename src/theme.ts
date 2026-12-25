@@ -5,12 +5,14 @@ export const colors = {
   ink: '#1F2A28',
   muted: '#5E6663',
   line: '#E7E0D4',
-  chipLine: '#D8D1C4',
+  // Viền ô / nút chưa chọn: đủ tương phản 3:1 (WCAG) cho người mắt kém.
+  chipLine: '#8C857A',
   soft: '#EFEAE1',
   green: '#1F6F5C',
   greenDark: '#16503F',
   greenSoft: '#DCEBE4',
-  amber: '#B4530F',
+  // Đủ tương phản 4,5:1 khi làm chữ trên nền app và nền cam nhạt.
+  amber: '#9A4409',
   amberDark: '#7A3606',
   amberText: '#5A2C0A',
   amberSoft: '#FBE9D9',

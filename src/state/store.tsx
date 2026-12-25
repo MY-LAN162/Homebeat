@@ -500,7 +500,8 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
         const recent = data.checkins.some(
           (c) => c.memberId === memberId && c.mood === 'good' && mood === 'good' && Date.now() - new Date(c.at).getTime() < 10 * 60_000,
         );
-        if (recent) return;
+        // Bấm lại "ổn" trong 10 phút thì bỏ qua, trừ khi có triệu chứng (đau ngực, khó thở... phải báo).
+        if (recent && !symptoms.length) return;
         update((d) => ({ ...d, checkins: [...d.checkins, { memberId, mood, symptoms, at: iso() }] }));
         const m = data.members.find((x) => x.id === memberId);
         const msg = m && checkinPush(m, mood, symptoms);

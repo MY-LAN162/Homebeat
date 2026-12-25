@@ -74,7 +74,7 @@ export default function MessageScreen() {
         ))}
       </View>
 
-      <Field label={`Hoặc tự viết (tối đa ${MAX_MESSAGE} chữ)`} value={text} onChange={(v) => { setText(v.slice(0, MAX_MESSAGE)); setSent(false); }} placeholder={`Ví dụ: Mai ${m.self.toLowerCase()} gửi thuốc về`} />
+      <Field label={`Hoặc tự viết (tối đa ${MAX_MESSAGE} ký tự)`} value={text} onChange={(v) => { setText(v.slice(0, MAX_MESSAGE)); setSent(false); }} placeholder={`Ví dụ: Mai ${m.self.toLowerCase()} gửi thuốc về`} />
       <T size={13} color={colors.muted} style={{ textAlign: 'right' }}>{text.length}/{MAX_MESSAGE}</T>
 
       {senders.length > 1 && (

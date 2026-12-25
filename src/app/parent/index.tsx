@@ -8,7 +8,7 @@ import { greeting, okLabel } from '../../domain/address';
 import { sizeLabel } from '../../domain/textSize';
 import { currentSlot, pillsText, slotsForDay } from '../../domain/schedule';
 import { call as dial } from '../../services/phone';
-import { dateKey, formatLongDate, formatShortDate, hm } from '../../domain/time';
+import { dateKey, formatDuration, formatLongDate, formatShortDate, hm } from '../../domain/time';
 import { track } from '../../services/usage';
 import { useCurrentMember, useStore } from '../../state/store';
 import { colors } from '../../theme';
@@ -68,13 +68,38 @@ export default function ParentHome() {
     : slots.length
       ? 'Hôm nay đã uống đủ'
       : 'Chưa có lịch thuốc';
-  const medSub = slot?.status === 'late' || slot?.status === 'due' ? 'Đến giờ rồi, bấm để xem thuốc' : takenToday ? `Hôm nay ${call} đã uống ${takenToday} lần` : '';
+  // Đến giờ hoặc trễ: thẻ thuốc lên đầu trang, màu cam, ghi rõ trễ bao lâu.
+  const medUrgent = slot?.status === 'late' || slot?.status === 'due';
+  const medSub = slot?.status === 'late'
+    ? `Đã trễ ${formatDuration(slot.minutesLate)}. Bấm vào đây để uống`
+    : slot?.status === 'due' ? 'Đến giờ rồi, bấm vào đây để uống' : takenToday ? `Hôm nay ${call} đã uống ${takenToday} lần` : '';
 
   const speech = [
     greeting(m, now),
     slot ? `Lần uống thuốc tới lúc ${slot.time}, ${pillsText(slot.pills)}.` : '',
     nextVisit ? `${formatShortDate(new Date(nextVisit.at))} ${call} đi ${nextVisit.title.toLowerCase()}.` : '',
   ].join(' ');
+
+  const medCard = (
+    <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Thuốc lần tới: ${medLine}`}
+          onPress={() => router.push('/parent/medicine')}
+          style={({ pressed }) => ({
+            backgroundColor: medUrgent ? colors.amberSoft : colors.white,
+            borderRadius: 22,
+            padding: 18,
+            gap: 2,
+            borderWidth: slot?.status === 'late' || slot?.status === 'due' ? 3 : 0,
+            borderColor: colors.amber,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <T size={16} color={medUrgent ? colors.amberDark : colors.muted} weight="700">{medUrgent ? '⏰ Đến giờ uống thuốc' : 'Thuốc lần tới'}</T>
+          <T size={24} weight="700">{medLine}</T>
+          {!!medSub && <T size={17} color={medUrgent ? colors.amberDark : colors.greenDark} weight="700">{medSub}</T>}
+        </Pressable>
+  );
 
   return (
     <Screen>
@@ -88,6 +113,8 @@ export default function ParentHome() {
 
       <ParentNotifCard />
       <ParentInbox m={m} />
+
+      {medUrgent && medCard}
 
       <View style={{ backgroundColor: colors.green, borderRadius: 22, padding: 20, gap: 14 }}>
         <T size={20} weight="600" color={colors.white}>
@@ -105,24 +132,8 @@ export default function ParentHome() {
         )}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Thuốc lần tới: ${medLine}`}
-        onPress={() => router.push('/parent/medicine')}
-        style={({ pressed }) => ({
-          backgroundColor: colors.white,
-          borderRadius: 22,
-          padding: 18,
-          gap: 2,
-          borderWidth: slot?.status === 'late' || slot?.status === 'due' ? 3 : 0,
-          borderColor: colors.amber,
-          opacity: pressed ? 0.85 : 1,
-        })}
-      >
-        <T size={16} color={colors.muted} weight="600">Thuốc lần tới</T>
-        <T size={24} weight="700">{medLine}</T>
-        {!!medSub && <T size={16} color={colors.greenDark} weight="600">{medSub}</T>}
-      </Pressable>
+
+      {!medUrgent && medCard}
 
       {nextVisit && (
         <View style={{ backgroundColor: colors.amberSoft, borderRadius: 18, padding: 14 }}>
@@ -144,15 +155,15 @@ export default function ParentHome() {
       <View style={{ flex: 1, minHeight: 12 }} />
       <HoldButton
         label={`SOS · Gọi các ${m.self.toLowerCase()}`}
-        hint="Giữ nút đến khi vạch đậm chạy hết (3 giây)"
+        hint="Giữ chặt nút đỏ 3 giây"
         onComplete={() => router.push('/parent/sos')}
       />
-      <Btn variant="secondary" size={20} height={60} label={`Aa  Chữ to hơn (đang: ${sizeLabel(m.textScale)})`} onPress={() => router.push('/parent/text-size')} />
+      <Btn variant="secondary" size={20} height={60} label={`Aa  Đổi cỡ chữ (đang dùng: ${sizeLabel(m.textScale)})`} onPress={() => router.push('/parent/text-size')} />
       <Btn variant="ghost" size={17} label="Xem lại hướng dẫn" onPress={() => router.push('/parent/guide')} />
       {!!data.familyId && !data.demo && (
         <Btn variant="ghost" size={17} label={`${m.self} đổi điện thoại? Bấm vào đây`} onPress={() => router.push('/parent/devices')} />
       )}
-      {(!data.familyId || data.demo) && <Btn variant="ghost" size={13} height={36} label="Đổi vai trò (bản thử)" onPress={() => { setRole(undefined); router.replace('/'); }} />}
+      {(!data.familyId || data.demo) && <Btn variant="ghost" size={16} height={48} label="Đổi vai trò (bản thử)" onPress={() => { setRole(undefined); router.replace('/'); }} />}
     </Screen>
   );
 }

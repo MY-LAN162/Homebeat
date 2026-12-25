@@ -54,8 +54,8 @@ export function demoData(now: Date): AppData {
       { id: 'amlo', memberId: 'bo', name: 'Amlodipine 5mg', purpose: 'Huyết áp', pillsPerDose: 1, times: ['07:00'], afterMeal: true, stockPills: 4 },
       { id: 'metf', memberId: 'bo', name: 'Metformin 500mg', purpose: 'Tiểu đường', pillsPerDose: 1, times: ['07:00', '12:00', '19:00'], afterMeal: true, stockPills: 78 },
       { id: 'asp', memberId: 'bo', name: 'Aspirin 81mg', pillsPerDose: 1, times: ['12:00'], afterMeal: true, stockPills: 30 },
-      { id: 'me1', memberId: 'me', name: '[Thuốc tim mạch]', pillsPerDose: 1, times: ['07:30'], afterMeal: true, stockPills: 12 },
-      { id: 'me2', memberId: 'me', name: '[Thuốc mỡ máu]', pillsPerDose: 1, times: ['20:00'], stockPills: 3 },
+      { id: 'me1', memberId: 'me', name: 'Bisoprolol 2,5mg', purpose: 'Tim mạch', pillsPerDose: 1, times: ['07:30'], afterMeal: true, stockPills: 12 },
+      { id: 'me2', memberId: 'me', name: 'Atorvastatin 10mg', purpose: 'Mỡ máu', pillsPerDose: 1, times: ['20:00'], stockPills: 3 },
     ],
     doseLogs: [
       ...past.doseLogs,

@@ -16,6 +16,9 @@ function ParentBp() {
   const [sys, setSys] = useState(last?.sys ?? 130);
   const [dia, setDia] = useState(last?.dia ?? 80);
   const [pulse, setPulse] = useState(last?.pulse ?? 75);
+  // Số mặc định là lần đo trước: phải chỉnh ít nhất số trên hoặc số dưới thì mới lưu được,
+  // để không lỡ gửi lại số cũ khi chưa đo.
+  const [touched, setTouched] = useState(false);
   if (!m) return null;
   const s = data.settings;
   const high = isBpHigh(sys, dia, s);
@@ -30,14 +33,14 @@ function ParentBp() {
         <H1 size={26}>Huyết áp hôm nay</H1>
       </View>
       <T size={17} color={colors.muted}>{m.call} nhìn máy đo, bấm vào số để gõ, hoặc giữ nút + / − cho số chạy nhanh.</T>
-      <Stepper label="Số trên" sub="Tâm thu (SYS)" value={sys} onChange={setSys} />
-      <Stepper label="Số dưới" sub="Tâm trương (DIA)" value={dia} onChange={setDia} />
-      <Stepper label="Nhịp tim" sub="Mạch (PUL)" value={pulse} onChange={setPulse} min={30} max={200} />
+      <Stepper label="Số trên" sub="số to nhất trên máy đo (SYS)" value={sys} onChange={(v) => { setSys(v); setTouched(true); }} />
+      <Stepper label="Số dưới" sub="số ở giữa (DIA)" value={dia} onChange={(v) => { setDia(v); setTouched(true); }} />
+      <Stepper label="Nhịp tim" sub="số nhỏ nhất (PUL)" value={pulse} onChange={setPulse} min={30} max={200} />
       <Banner tone={high ? 'amber' : 'green'}>
         <T size={16} weight="600" color={high ? colors.amberDark : colors.greenDark}>
           {high
-            ? `Từ mức ${s.bpSys}/${s.bpDia} các ${m.self.toLowerCase()} đã đặt. An Tâm sẽ báo cho các ${m.self.toLowerCase()}.`
-            : `Dưới mức ${s.bpSys}/${s.bpDia} các ${m.self.toLowerCase()} đã đặt.`}
+            ? `Huyết áp cao, từ mức các ${m.self.toLowerCase()} dặn (${s.bpSys}/${s.bpDia}) trở lên. An Tâm sẽ báo cho các ${m.self.toLowerCase()}.`
+            : `Huyết áp ổn, dưới mức ${s.bpSys}/${s.bpDia}.`}
         </T>
       </Banner>
       {recent.length > 0 && (
@@ -52,10 +55,16 @@ function ParentBp() {
         </Card>
       )}
       <View style={{ flex: 1 }} />
+      {!touched && (
+        <T size={17} weight="600" color={colors.amberDark} style={{ textAlign: 'center' }}>
+          Đo xong, {m.call.toLowerCase()} chỉnh số trên và số dưới cho đúng máy đo rồi mới lưu.
+        </T>
+      )}
       <Btn
         label={`Lưu và gửi cho các ${m.self.toLowerCase()}`}
         height={72}
         size={21}
+        disabled={!touched}
         onPress={() => {
           addBp(m.id, sys, dia, pulse);
           goBack('/parent');

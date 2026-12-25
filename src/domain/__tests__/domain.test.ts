@@ -32,8 +32,8 @@ describe('xưng hô', () => {
   const bo = { name: 'Hùng', call: 'Bố' as const, self: 'Con' as const };
   const ba = { name: 'Lan', call: 'Bà' as const, self: 'Cháu' as const };
   it('nói đúng cách gọi', () => {
-    expect(greeting(bo, at('2026-09-26T08:00:00'))).toBe('Chào buổi sáng, bố Hùng');
-    expect(greeting(ba, at('2026-09-26T20:00:00'))).toBe('Chào buổi tối, bà Lan');
+    expect(greeting(bo, at('2026-09-26T08:00:00'))).toBe('Con chào bố, chúc bố buổi sáng vui khỏe');
+    expect(greeting(ba, at('2026-09-26T20:00:00'))).toBe('Cháu chào bà, chúc bà buổi tối vui khỏe');
     expect(okLabel(bo)).toBe('Con ơi, bố ổn');
     expect(okLabel(ba)).toBe('Cháu ơi, bà ổn');
     expect(medPrompt(ba)).toBe('Đến giờ uống thuốc rồi bà ơi');

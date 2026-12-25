@@ -28,8 +28,8 @@ export function sosPush(m: Member, at: Date, _loc?: { lat: number; lng: number }
 /** Máy bố mẹ: con đã thấy SOS. */
 export function sosAckPush(m: Member, by: string): PushMessage {
   return {
-    title: `${m.self} ${by} đã thấy`,
-    body: `${m.self} đang gọi cho ${m.call.toLowerCase()}. ${m.call} giữ máy bên cạnh nhé.`,
+    title: `${m.self} ${by} đã thấy SOS của ${m.call.toLowerCase()}`,
+    body: `${m.self} đang lo cho ${m.call.toLowerCase()}. ${m.call} để điện thoại bên cạnh nhé.`,
     data: { kind: 'sos-ack', memberId: m.id },
     level: 'warn',
   };
@@ -48,15 +48,26 @@ export function messagePush(m: Member, from: string, text: string): PushMessage 
 /** Bố mẹ bấm "Hết thuốc / không uống được": báo con ngay. */
 export function skipPush(m: Member, time: string, reason: 'out' | 'unable', medNames: string[]): PushMessage {
   return {
-    title: `${displayName(m)} không uống thuốc ${time}`,
+    title: `${displayName(m)} chưa uống được thuốc ${time}`,
     body: reason === 'out' ? `${m.call} báo hết thuốc (${medNames.length} loại). Mở app để xem, cần mua thêm.` : `${m.call} báo không uống được. Nên gọi hỏi thăm.`,
     data: { kind: 'skipped-dose', memberId: m.id },
     level: 'warn',
   };
 }
 
-/** Chỉ báo khi "không khỏe" (mức cần chú ý); "hơi mệt" chỉ hiện trong app. */
+/** Triệu chứng có thể nguy hiểm: báo gấp cho con dù bố mẹ chọn mức nào. */
+export const URGENT_SYMPTOMS = ['Đau ngực', 'Khó thở'];
+
+/** Chỉ báo khi "không khỏe" (mức cần chú ý); "hơi mệt" chỉ hiện trong app. Đau ngực / khó thở: báo gấp. */
 export function checkinPush(m: Member, mood: Mood, symptoms: string[]): PushMessage | undefined {
+  if (symptoms.some((s) => URGENT_SYMPTOMS.includes(s))) {
+    return {
+      title: `🆘 ${displayName(m)} báo đau ngực hoặc khó thở`,
+      body: `Gọi ngay cho ${m.call.toLowerCase()}. Nếu không liên lạc được, gọi người ở gần hoặc 115.`,
+      data: { kind: 'unwell', memberId: m.id },
+      level: 'urgent',
+    };
+  }
   if (mood !== 'unwell') return undefined;
   return {
     title: `${displayName(m)} báo "không khỏe"`,
@@ -69,7 +80,7 @@ export function bpPush(m: Member, sys: number, dia: number, s: Pick<AlertSetting
   if (!isBpHigh(sys, dia, s)) return undefined;
   return {
     title: `Huyết áp ${displayName(m)} cao`,
-    body: `Cao hơn mức con đã đặt. Mở app để xem số đo, nên gọi hỏi thăm.`,
+    body: `Từ mức cảnh báo trở lên. Mở app xem số đo và gọi hỏi thăm ${m.call.toLowerCase()}.`,
     data: { kind: 'bp-high', memberId: m.id },
   };
 }

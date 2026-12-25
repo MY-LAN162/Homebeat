@@ -35,7 +35,7 @@ export function ParentInbox({ m }: { m: Member }) {
             ✓ {m.self} {acked.ackBy} đã thấy SOS
           </T>
           <T size={18} color={colors.white}>
-            Lúc {acked.ackAt ? hm(new Date(acked.ackAt)) : ''}. {m.self} đang lo cho {call}, {call} giữ máy bên cạnh nhé.
+            Lúc {acked.ackAt ? hm(new Date(acked.ackAt)) : ''}. {m.self} đang lo cho {call}, {call} để điện thoại bên cạnh nhé.
           </T>
         </Card>
       )}

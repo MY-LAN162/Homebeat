@@ -10,7 +10,7 @@ import { displayName } from '../../domain/address';
 import { hasHealth, healthLines } from '../../domain/health';
 import { hm } from '../../domain/time';
 import { call, getLocation, mapsLink, smsCaregivers } from '../../services/phone';
-import { speak } from '../../services/speech';
+import { speak, stopSpeaking } from '../../services/speech';
 import { track } from '../../services/usage';
 import { useCurrentMember, useStore } from '../../state/store';
 import { colors } from '../../theme';
@@ -41,6 +41,13 @@ export default function ParentSos() {
   const receivers = [...data.caregivers].sort((a, b) => a.order - b.order).filter((c) => c.phone);
   const synced = syncEnabled && !!data.familyId && !data.demo;
 
+  // Đọc to ngay khi mở: bố mẹ có thể không nhìn rõ màn hình lúc hoảng.
+  useEffect(() => {
+    if (m) speak(`Sắp báo cho các ${m.self.toLowerCase()}. Nếu bấm nhầm, ${m.call.toLowerCase()} bấm nút trắng bên dưới.`);
+    return () => stopSpeaking();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (left <= 0) return;
     const t = setTimeout(() => setLeft((x) => x - 1), 1000);
@@ -57,13 +64,12 @@ export default function ParentSos() {
       track('sos_sent');
       const first = receivers[0];
       if (first) {
+        // Đọc trước khi mở trình gọi điện (mở rồi thì tiếng đọc bị ngắt hoặc lẫn vào cuộc gọi).
+        speak(`Đang gọi ${first.name}. Nếu chưa nghe chuông, ${m.call.toLowerCase()} bấm nút màu xanh để gọi.`);
+        await new Promise((r) => setTimeout(r, 2500));
         const ok = await call(first.phone).catch(() => false);
-        if (ok) {
-          setCalled(first.name);
-          // Trình gọi điện có thể chỉ hiện số, chưa gọi: nhắc bố mẹ bấm nút gọi.
-          speak(`Bấm nút gọi màu xanh để gọi ${first.name}.`);
-        }
-      }
+        if (ok) setCalled(first.name);
+      } else speak(`Đã báo cho các ${m.self.toLowerCase()}. ${m.call} bình tĩnh nhé, có thể bấm gọi 115 ở dưới.`);
       setCallTried(true);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,7 +81,7 @@ export default function ParentSos() {
   const kids = m.self.toLowerCase();
   const counting = left > 0 && !sentId;
   const reached = !!called || sms === 'sent' || synced;
-  const message = `[An Tâm] ${displayName(m)} bấm SOS lúc ${hm(new Date())}.${m.allergies ? ` Dị ứng: ${m.allergies}.` : ''}${loc ? ` Vị trí: ${mapsLink(loc.lat, loc.lng)}` : ''}`;
+  const message = `[An Tâm] ${displayName(m)} cần giúp gấp (bấm SOS lúc ${hm(new Date())}). Gọi lại ngay.${m.allergies ? ` Dị ứng: ${m.allergies}.` : ''}${loc ? ` Vị trí: ${mapsLink(loc.lat, loc.lng)}` : ''}`;
   const next = receivers.filter((c) => c.name !== called);
 
   return (
@@ -90,7 +96,7 @@ export default function ParentSos() {
           </View>
         )}
         <H1 size={28} color={colors.white}>
-          {counting ? `Bấm nút trắng bên dưới nếu ${callName} bấm nhầm` : `Giữ bình tĩnh, ${callName} nhé`}
+          {counting ? `Bấm nút trắng bên dưới nếu ${callName} bấm nhầm` : `${m.call} bình tĩnh nhé, các ${kids} đang được báo`}
         </H1>
       </View>
 
@@ -99,7 +105,7 @@ export default function ParentSos() {
           <Line ok={sentId ? true : undefined} text={synced ? `Đã báo SOS lên app An Tâm của các ${kids}` : 'Đã ghi lại SOS trên máy này'} />
           <Line
             ok={callTried ? !!called : undefined}
-            text={!callTried ? 'Đang mở cuộc gọi...' : called ? `Đã mở số của ${called}. Nếu chưa nghe chuông, bấm nút gọi màu xanh trên màn hình` : `Chưa gọi được: chưa có số điện thoại của các ${kids}`}
+            text={!callTried ? 'Đang mở cuộc gọi...' : called ? `Đã mở số của ${called}. Chưa nghe chuông thì bấm nút xanh để gọi` : `Chưa gọi được: chưa có số điện thoại của các ${kids}`}
           />
           {receivers.length > 0 && (
           <Line
@@ -110,14 +116,14 @@ export default function ParentSos() {
                 : sms === 'sent'
                   ? 'Đã gửi tin nhắn kèm vị trí'
                   : sms === 'opened'
-                    ? 'Đã mở tin nhắn. Nếu chưa bấm "Gửi" thì bấm nút bên dưới để gửi lại'
+                    ? `Tin nhắn đã mở. ${m.call} bấm “Gửi” để gửi đi`
                     : sms === 'cancelled'
                       ? 'Chưa gửi tin nhắn'
                       : 'Máy này không gửi tin nhắn được'
             }
           />
           )}
-          {!loc && sentId && <T size={15} color={colors.white}>Không lấy được vị trí (chưa cho phép hoặc mất GPS).</T>}
+          {!loc && sentId && <T size={15} color={colors.white}>Không lấy được vị trí (máy chưa bật định vị).</T>}
           {ack?.ackBy && <Line ok text={`${m.self} ${ack.ackBy} đã thấy lúc ${ack.ackAt ? hm(new Date(ack.ackAt)) : ''}, đang lo cho ${callName}`} />}
         </View>
       )}

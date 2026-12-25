@@ -14,6 +14,8 @@ describe('máy bố mẹ tự báo cho con', () => {
   it('chỉ báo khi "không khỏe", không báo "hơi mệt" / "khỏe"', () => {
     expect(checkinPush(bo, 'good', [])).toBeUndefined();
     expect(checkinPush(bo, 'tired', ['Đau đầu'])).toBeUndefined();
+    // Đau ngực / khó thở: báo gấp dù bố chọn "khỏe".
+    expect(checkinPush(bo, 'good', ['Khó thở'])).toMatchObject({ level: 'urgent' });
     expect(checkinPush(bo, 'unwell', ['Chóng mặt'])?.body).not.toContain('Chóng mặt');
   });
   it('huyết áp: chỉ báo khi từ mức đã đặt trở lên', () => {

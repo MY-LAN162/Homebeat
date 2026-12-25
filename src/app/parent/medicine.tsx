@@ -13,9 +13,17 @@ import { formatDuration } from '../../domain/time';
 import { snooze } from '../../services/notifications';
 import { track } from '../../services/usage';
 import { useCurrentMember, useStore } from '../../state/store';
+import type { Member } from '../../domain/types';
 import { colors } from '../../theme';
 
 const UNDO_SECONDS = 6;
+
+/** Câu đọc to khi đến giờ uống: dùng cho cả tự đọc và nút "Đọc to" (hai cái phải giống nhau). */
+function doseSpeech(m: Member, slot: DoseSlot): string {
+  const meds = slot.meds.map((x) => `${x.name}${x.purpose ? `, thuốc ${x.purpose.toLowerCase()}` : ''}, ${pillsText(x.pillsPerDose)}`).join('. ');
+  const meal = slot.meds.some((x) => x.afterMeal) ? ' Uống sau bữa ăn.' : '';
+  return `${medPrompt(m)}. Lần ${slot.time}: ${meds}.${meal} Uống xong, ${m.call.toLowerCase()} bấm nút xanh “${tookLabel(m)}” nhé.`;
+}
 
 export default function ParentMedicine() {
   const { data, now, markSlot, skipSlot } = useStore();
@@ -33,11 +41,10 @@ export default function ParentMedicine() {
     if (!auto || spoken.current || !m || !slot0) return;
     spoken.current = true;
     if (!canTakeNow(slot0, new Date())) {
-      speak(`Chưa đến giờ uống thuốc. Lần tới lúc ${slot0.time.replace(':', ' giờ ')}.`);
+      speak(`Chưa đến giờ uống thuốc. Lần tới lúc ${slot0.time}.`);
       return;
     }
-    const meal0 = slot0.meds.some((x) => x.afterMeal) ? 'Uống sau bữa ăn.' : '';
-    speak(`${medPrompt(m)}. ${slot0.meds.map((x) => `${x.name}, ${pillsText(x.pillsPerDose)}`).join('. ')}. ${meal0} Uống xong ${call0} bấm nút Đã uống nhé.`);
+    speak(doseSpeech(m, slot0));
     track('read_aloud');
   }, [auto, m, slot0, call0]);
 
@@ -78,15 +85,15 @@ export default function ParentMedicine() {
     return (
       <Screen>
         <H1>Hôm nay {call} đã uống đủ thuốc</H1>
-        <T size={18} color={colors.muted}>Không còn lần uống nào trong hôm nay.</T>
+        <T size={18} color={colors.muted}>Hôm nay {call} không còn thuốc nào phải uống nữa.</T>
         <View style={{ flex: 1 }} />
         <Btn label="Về trang chủ" height={72} size={22} onPress={() => goBack('/parent')} />
       </Screen>
     );
   }
 
+  const speech = doseSpeech(m, slot);
   const meal = slot.meds.some((x) => x.afterMeal) ? 'Uống sau bữa ăn' : '';
-  const speech = `${medPrompt(m)}. ${slot.meds.map((x) => `${x.name}, ${pillsText(x.pillsPerDose)}`).join('. ')}. ${meal}`;
   const early = !pending && !canTakeNow(slot, now);
   const medList = (
     <Card style={{ paddingVertical: 4 }}>
@@ -119,6 +126,7 @@ export default function ParentMedicine() {
         <T size={20} weight="700" color={colors.muted}>CHƯA ĐẾN GIỜ</T>
         <T size={56} weight="700" style={{ lineHeight: 64 }}>{slot.time}</T>
         <H1>Lần uống thuốc tới lúc {slot.time}</H1>
+        <SpeakButton text={`Chưa đến giờ. Lần uống thuốc tới lúc ${slot.time}, còn ${formatDuration(minutesUntil(slot, now))} nữa.`} />
         <T size={19} color={colors.muted}>
           Còn {formatDuration(minutesUntil(slot, now))}. Đến giờ máy sẽ kêu nhắc {call}.
         </T>
@@ -133,7 +141,7 @@ export default function ParentMedicine() {
     return (
       <Screen bg={colors.greenSoft}>
         <T size={64} weight="700" color={colors.green} style={{ textAlign: 'center', lineHeight: 72 }}>✓</T>
-        <H1 color={colors.greenDark}>Đã ghi: {call} đã uống thuốc {slot.time}</H1>
+        <H1 color={colors.greenDark}>Xong rồi! {call.charAt(0).toUpperCase() + call.slice(1)} đã uống thuốc lúc {slot.time}</H1>
         <T size={20} color={colors.greenDark}>Các {kids} sẽ thấy ngay trên điện thoại.</T>
         <View style={{ flex: 1 }} />
         <Btn
@@ -155,7 +163,7 @@ export default function ParentMedicine() {
     return (
       <Screen>
         <Back onPress={() => setAsking(false)} />
-        <H1>Vì sao {call} chưa uống thuốc {slot.time}?</H1>
+        <H1>{call.charAt(0).toUpperCase() + call.slice(1)} chưa uống được thuốc lúc {slot.time} ạ?</H1>
         <T size={18} color={colors.muted}>Bấm một nút, An Tâm báo ngay cho các {kids}.</T>
         <Btn
           label="Hết thuốc"

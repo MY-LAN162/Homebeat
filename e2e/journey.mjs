@@ -240,10 +240,10 @@ p.on('pageerror', (e) => errs.push(e.message));
     if (await onScreen('“Bố nhớ uống thuốc nhé”')) throw new Error('lời nhắn vẫn còn sau khi bấm Đã xem');
   });
   await step('Bố › Chữ to hơn › chọn "Cực lớn" › chữ to lên › về trang chủ', async () => {
-    await tap(/Chữ to hơn/); await expectScreen('Chọn cỡ chữ');
+    await tap(/Đổi cỡ chữ/); await expectScreen('Chọn cỡ chữ');
     await tap('Dùng cỡ Cực lớn', { exact: true }); await expectScreen('✓ Đang dùng');
-    await tap('Xong', { exact: true }); await expectScreen(/đang: Cực lớn/);
-    await tap(/Chữ to hơn/); await tap('Dùng cỡ Lớn', { exact: true }); await tap('Xong', { exact: true }); await expectScreen(/đang: Lớn\)/);
+    await tap('Xong', { exact: true }); await expectScreen(/đang dùng: Cực lớn/);
+    await tap(/Đổi cỡ chữ/); await tap('Dùng cỡ Lớn', { exact: true }); await tap('Xong', { exact: true }); await expectScreen(/đang dùng: Lớn\)/);
   });
   await step('Bố: bấm "ổn" → bấm nhầm, hoàn tác → bấm lại "ổn"', async () => {
     await tap('Con ơi, bố ổn'); await expectScreen(/Bấm nhầm, hoàn tác/); await tap(/Bấm nhầm, hoàn tác/); await expectScreen('Con ơi, bố ổn');
@@ -254,7 +254,7 @@ p.on('pageerror', (e) => errs.push(e.message));
     await tap(/Thuốc lần tới|Thuốc bây giờ|Đến giờ/); await expectScreen('Bố đã uống');
     if (!(await p.evaluate(() => [...document.querySelectorAll('[aria-label="Ảnh Aspirin 81mg"]')].some((e) => e.getBoundingClientRect().width > 90 && e.innerHTML.includes('data:image/jpeg'))))) throw new Error('máy bố chưa hiện ảnh viên Aspirin');
     await tap('Bố đã uống');
-    await expectScreen(/Đã ghi: bố đã uống thuốc 12:00/); await tap('Xong', { exact: true }); await expectScreen('Con ơi, bố ổn');
+    await expectScreen(/Xong rồi! Bố đã uống thuốc lúc 12:00/); await tap('Xong', { exact: true }); await expectScreen('Con ơi, bố ổn');
   });
   await step('Bố › thuốc lần 19:00 chưa đến giờ: không có nút "Đã uống"', async () => {
     await tap(/Thuốc lần tới|Thuốc bây giờ|Đến giờ/); await expectScreen('CHƯA ĐẾN GIỜ');
@@ -269,7 +269,7 @@ p.on('pageerror', (e) => errs.push(e.message));
     await expectScreen('165'); await expectScreen('Mấy lần đo trước');
     await back(); await expectScreen('Con ơi, bố ổn');
   });
-  await step('Bố › nhập huyết áp › lưu › về', async () => { await tap(/Kể con nghe/); await tap('Nhập huyết áp sáng nay'); await expectScreen(/Huyết áp/); await back(); await expectScreen(/thấy thế nào|Hôm nay/); await back(); await expectScreen('Con ơi, bố ổn'); });
+  await step('Bố › nhập huyết áp › lưu › về', async () => { await tap(/Kể con nghe/); await tap('🩺 Ghi huyết áp'); await expectScreen(/Huyết áp/); await back(); await expectScreen(/thấy thế nào|Hôm nay/); await back(); await expectScreen('Con ơi, bố ổn'); });
   await step('Bố › SOS bấm nhầm, hủy › về trang chủ bố', async () => {
     const pt = await findPoint({ re: 'SOS · Gọi các con' }); if (!pt) throw new Error('không thấy nút SOS');
     await p.mouse.move(pt.x, pt.y); await p.mouse.down(); await p.clock.runFor(3500); await p.mouse.up();

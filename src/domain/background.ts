@@ -209,5 +209,6 @@ export function eveningSummary(data: AppData, now: Date): { title: string; body:
     ].filter(Boolean);
     return `${displayName(m)}: ${parts.join(', ')}`;
   });
-  return { title: 'Hôm nay của bố mẹ', body: lines.join('\n') };
+  const calls = [...new Set(data.members.map((m) => m.call.toLowerCase()))].join(' ');
+  return { title: `Hôm nay của ${calls === 'bố mẹ' || calls === 'mẹ bố' ? 'bố mẹ' : calls}`, body: lines.join('\n') };
 }
