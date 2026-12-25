@@ -136,6 +136,13 @@ export default function ParentHome() {
       </View>
 
 
+      {/* SOS luôn thấy ngay, không phải cuộn (kể cả khi chữ rất lớn). */}
+      <HoldButton
+        label={`SOS · Gọi các ${m.self.toLowerCase()}`}
+        hint="Giữ chặt nút đỏ 3 giây"
+        onComplete={() => router.push('/parent/sos')}
+      />
+
       {!medUrgent && medCard}
 
       {nextVisit && (
@@ -161,12 +168,6 @@ export default function ParentHome() {
         <Btn key={c.id} variant="blue" label={`📞 Gọi ${m.self.toLowerCase()} ${c.name}`} height={64} size={22} onPress={() => { void dial(c.phone); track('call_child'); }} />
       ))}
 
-      <View style={{ flex: 1, minHeight: 12 }} />
-      <HoldButton
-        label={`SOS · Gọi các ${m.self.toLowerCase()}`}
-        hint="Giữ chặt nút đỏ 3 giây"
-        onComplete={() => router.push('/parent/sos')}
-      />
       <Btn variant="secondary" size={20} height={60} label={`Aa  Đổi cỡ chữ (đang dùng: ${sizeLabel(m.textScale)})`} onPress={() => router.push('/parent/text-size')} />
       <Btn variant="secondary" size={20} height={60} label="🪪 Thẻ y tế (đưa người cấp cứu xem)" onPress={() => router.push('/parent/medical-card')} />
       <Btn variant="ghost" size={17} label="Xem lại hướng dẫn" onPress={() => router.push('/parent/guide')} />

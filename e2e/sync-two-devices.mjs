@@ -130,6 +130,8 @@ const fsGet = async (p) => (await fetch(`http://127.0.0.1:8080/v1/projects/demo-
   });
   await step('Bố nhập huyết áp → máy con thấy', async () => {
     await bo.goto(URL + 'parent/bp');
+    // Phải nhập số đo hôm nay (chỉnh số trên) thì mới lưu được.
+    await bo.getByRole('button', { name: 'Tăng Số trên' }).filter({ visible: true }).first().click();
     await vis(bo, 'Lưu và gửi cho các con').click();
     await vis(bo, 'Con ơi, bố ổn').waitFor({ timeout: 15000 }).catch(() => undefined);
     await con.goto(URL + 'child');
@@ -147,7 +149,7 @@ const fsGet = async (p) => (await fetch(`http://127.0.0.1:8080/v1/projects/demo-
   });
   await step('Bố bấm SOS → máy con: màn hình đỏ → "Con đã thấy" → máy bố hiện con đã thấy', async () => {
     await bo.goto(URL + 'parent');
-    const btn = vis(bo, /SOS · Gọi các con/); const box = await btn.boundingBox();
+    const btn = vis(bo, /SOS · Gọi các con/); await btn.scrollIntoViewIfNeeded(); const box = await btn.boundingBox();
     await bo.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await bo.mouse.down(); await bo.waitForTimeout(3300); await bo.mouse.up();
     await vis(bo, /ĐÃ BÁO SOS|ĐANG GỬI SOS|CHƯA BÁO ĐƯỢC/).waitFor({ timeout: 15000 });
     await con.goto(URL + 'child');
