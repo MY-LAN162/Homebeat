@@ -62,13 +62,34 @@ svg.scene { position: absolute; inset: 0; width: 640px; height: 720px; }
 .end p { font-size: 28px; font-weight: 700; color: #DCEBE4; }
 .smile { transition: d .4s; }
 .dim { position: absolute; inset: 0; background: #0d1513; opacity: 0; transition: opacity .8s; z-index: 3; pointer-events: none; }
+
+/* Khổ dọc 9:16 cho Facebook, Zalo, TikTok: story.html?doc */
+html.doc, html.doc body, html.doc .stage { width: 720px; height: 1280px; }
+html.doc .panel { width: 720px; height: 640px; left: 0; right: auto; }
+html.doc .left { top: 0; }
+html.doc .right { top: 640px; bottom: auto; }
+html.doc svg.scene { width: 720px; height: 640px; }
+html.doc .tag { font-size: 21px; }
+html.doc .right .tag { right: auto; left: 24px; top: 16px; }
+html.doc .left .tag { left: 24px; top: 22px; }
+html.doc .clock { top: 604px; left: 50%; font-size: 28px; z-index: 8; }
+html.doc .phone { zoom: 1.15; }
+html.doc .lp { left: 370px; top: 70px; }
+html.doc .rp { left: 22px; right: auto; top: 612px; }
+html.doc #sun { cx: 560px; cy: 205px; r: 40px; }
+html.doc .pulse { top: 560px; left: 150px; width: 420px; transform: rotate(-35deg); }
+html.doc #think { left: 24px !important; top: 90px !important; max-width: 380px; }
+html.doc #say { right: 24px !important; top: 740px !important; max-width: 380px; }
+html.doc .cap { width: 680px; bottom: 30px; font-size: 31px; background: rgb(13 21 19 / .62); padding: 12px 18px; border-radius: 18px; }
+html.doc .end h1 { font-size: 54px; max-width: 620px; }
+html.doc .end p { font-size: 26px; max-width: 600px; }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <!-- Bên trái: Hà ở thành phố -->
   <div class="panel left" id="L">
-    <svg class="scene" viewBox="0 0 640 720" aria-hidden="true">
+    <svg class="scene" viewBox="0 0 640 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g id="city" opacity=".9">
         <rect x="0" y="420" width="640" height="300" fill="#16223b"/>
         <g fill="#26385f">
@@ -96,7 +117,7 @@ svg.scene { position: absolute; inset: 0; width: 640px; height: 720px; }
 
   <!-- Bên phải: Bố ở quê -->
   <div class="panel right" id="R">
-    <svg class="scene" viewBox="0 0 640 720" aria-hidden="true">
+    <svg class="scene" viewBox="0 0 640 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <circle id="sun" cx="520" cy="150" r="56" fill="#ffd54a"/>
       <path d="M0 430 Q160 380 320 420 T640 410 L640 720 L0 720 Z" fill="#7fb069"/>
       <path d="M0 500 Q200 470 400 500 T640 490 L640 720 L0 720 Z" fill="#5e9a4f"/>
@@ -150,6 +171,7 @@ svg.scene { position: absolute; inset: 0; width: 640px; height: 720px; }
 </div>
 
 <script>
+if (location.search.includes('doc')) document.documentElement.classList.add('doc');
 {
   const $ = (id) => document.getElementById(id);
   const on = (id, v = true) => $(id).classList.toggle('on', v);

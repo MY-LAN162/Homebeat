@@ -9,14 +9,17 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = path.resolve('web/media');
+// --doc: khổ dọc 9:16 (1080x1920) cho Facebook, Zalo, TikTok.
+const DOC = process.argv.includes('--doc');
+const W = DOC ? 720 : 1280, H = DOC ? 1280 : 720;
 const TMP = path.resolve('.e2e/story-tmp');
 fs.rmSync(TMP, { recursive: true, force: true });
 fs.mkdirSync(TMP, { recursive: true });
 
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: TMP, size: { width: 1280, height: 720 } } });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: TMP, size: { width: W, height: H } } });
 const p = await ctx.newPage();
-await p.goto(pathToFileURL(path.resolve('web/story/story.html')).href);
+await p.goto(pathToFileURL(path.resolve('web/story/story.html')).href + (DOC ? '?doc' : ''));
 await p.evaluate(() => document.fonts.ready);
 await p.waitForTimeout(400);
 const t0 = Date.now();
@@ -27,10 +30,10 @@ const video = p.video();
 await ctx.close();
 await b.close();
 const webm = await video.path();
-const base = path.join(OUT, 'an-tam-cau-chuyen');
+const base = path.join(OUT, DOC ? 'an-tam-cau-chuyen-doc' : 'an-tam-cau-chuyen');
 // Cắt phần chờ tải ở đầu, giữ ~48 giây.
 const ss = Math.max(0, (fs.statSync(webm).size && 0) + 0.6);
-execSync(`ffmpeg -y -loglevel error -ss ${ss} -i "${webm}" -t 47.6 -vf "fps=30" -c:v libx264 -pix_fmt yuv420p -crf 23 -preset slow -movflags +faststart -an "${base}.mp4"`);
+execSync(`ffmpeg -y -loglevel error -ss ${ss} -i "${webm}" -t 47.6 -vf "${DOC ? 'scale=1080:1920:flags=lanczos,' : ''}fps=30" -c:v libx264 -pix_fmt yuv420p -crf 23 -preset slow -movflags +faststart -an "${base}.mp4"`);
 execSync(`ffmpeg -y -loglevel error -i "${base}.mp4" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -an "${base}.webm"`);
 execSync(`ffmpeg -y -loglevel error -ss 9.8 -i "${base}.mp4" -frames:v 1 -q:v 3 "${base}-poster.jpg"`);
 console.log('video', `${base}.mp4`, Math.round(fs.statSync(`${base}.mp4`).size / 1024), 'KB', 'lead', lead.toFixed(2));

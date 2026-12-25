@@ -210,6 +210,7 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
   - 8:00 tối Hà nhận tóm tắt cả ngày và gửi bố lời nhắn bằng giọng nói.
   - Kết bằng logo, thông điệp và "Dùng thử miễn phí 30 ngày".
 - Nhân vật vẽ minh họa, trên video có ghi rõ là hoạt hình. Dựng từ `web/story/story.html`, quay bằng `node scripts/make-story.mjs`. Font Be Vietnam Pro dùng giấy phép SIL OFL, kèm ở `web/story/fonts/OFL.txt`.
+- **Bản khổ dọc 9:16** (1080x1920, 48 giây, khoảng 3,5 MB): `web/media/an-tam-cau-chuyen-doc.mp4`, cho Facebook, Zalo, TikTok, Reels. Phía trên là Hà, phía dưới là bố, có dải nền tối sau phụ đề cho dễ đọc khi tắt tiếng. Tạo bằng `node scripts/make-story.mjs --doc`. Trên trang web có link tải bản này.
 - Video quay màn hình app vẫn giữ, đặt ngay dưới với tiêu đề "Và đây là app chạy thật".
 - **Mục "Tất cả chức năng"**: 34 chức năng chia 4 nhóm (Cho bố mẹ, Cho con, Thuốc và đi khám, Gia đình và an toàn).
 - **Bảng so sánh** thêm 5 dòng: lời nhắn giọng nói, đau ngực/khó thở báo gấp, thẻ y tế, chụp đơn thuốc, tóm tắt mỗi tối/tuần.
