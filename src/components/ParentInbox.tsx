@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { dateKey, hm } from '../domain/time';
 import type { Member } from '../domain/types';
 import { speak } from '../services/speech';
+import { playVoice } from '../services/voice';
 import { useStore } from '../state/store';
 import { colors } from '../theme';
 import { quickReplies } from '../domain/pushRules';
@@ -30,7 +31,9 @@ export function ParentInbox({ m }: { m: Member }) {
   useEffect(() => {
     if (!first || data.settings.autoSpeak === false || spoken.current.has(first.id)) return;
     spoken.current.add(first.id);
-    speak(`${m.self} ${first.from} nhắn ${call}: ${first.text}`);
+    // Lời nhắn giọng nói: đọc một câu báo rồi phát giọng của con.
+    if (first.audio) speak(`${m.self} ${first.from} gửi lời nhắn bằng giọng nói. ${m.call} nghe nhé.`, { onDone: () => void playVoice(first.audio ?? '', first.id).catch(() => undefined) });
+    else speak(`${m.self} ${first.from} nhắn ${call}: ${first.text}`);
   }, [first, m.self, call, data.settings.autoSpeak]);
 
   return (
@@ -50,10 +53,16 @@ export function ParentInbox({ m }: { m: Member }) {
           <T size={17} weight="700" color={colors.greenDark}>
             {m.self} {x.from} nhắn {call} · {hm(new Date(x.at))}
           </T>
-          <T size={28} weight="700">“{x.text}”</T>
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <SpeakButton text={`${m.self} ${x.from} nhắn ${call}: ${x.text}`} label="Đọc lại" />
-          </View>
+          {x.audio ? (
+            <Btn variant="blue" label={`▶ Nghe lời ${m.self.toLowerCase()} nhắn${x.dur ? ` (${x.dur} giây)` : ''}`} height={72} size={22} onPress={() => void playVoice(x.audio ?? '', x.id).catch(() => undefined)} />
+          ) : (
+            <>
+              <T size={28} weight="700">“{x.text}”</T>
+              <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+                <SpeakButton text={`${m.self} ${x.from} nhắn ${call}: ${x.text}`} label="Đọc lại" />
+              </View>
+            </>
+          )}
           <Btn label="Đã xem" height={64} size={22} onPress={() => markMessageSeen(x.id)} />
         </Card>
       ))}

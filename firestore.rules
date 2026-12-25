@@ -77,7 +77,9 @@ service cloud.firestore {
           && optNum(d, 'lat', -90, 90) && optNum(d, 'lng', -180, 180)
           && optStr(d, 'ackBy', 60) && optStr(d, 'ackAt', 40))
         || (coll == 'messages'
-          && d.keys().hasOnly(['id', 'memberId', 'from', 'text', 'at', 'seenAt', 'fromParent']) && optBool(d, 'fromParent')
+          && d.keys().hasOnly(['id', 'memberId', 'from', 'text', 'at', 'seenAt', 'fromParent', 'audio', 'dur']) && optBool(d, 'fromParent')
+          && optStr(d, 'audio', 250000) && (!('audio' in d) || d.audio.matches('data:audio/[a-z0-9.+-]+(;codecs=[a-z0-9]+)?;base64,[A-Za-z0-9+/=]*'))
+          && optNum(d, 'dur', 0, 60)
           && d.id == id && str(d.memberId, 80) && str(d.from, 60) && str(d.text, 200) && d.text.size() > 0
           && str(d.at, 40) && optStr(d, 'seenAt', 40));
     }

@@ -40,7 +40,7 @@ const URL = `http://127.0.0.1:${server.address().port}${PAGE_PATH}`;
 fs.rmSync(SHOTS, { recursive: true, force: true });
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const b = await chromium.launch({ headless: !args.has('--headed') });
+const b = await chromium.launch({ headless: !args.has('--headed'), args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
 const p = await ctx.newPage();
 // Giờ cố định 13:30 giờ Việt Nam để có cảnh báo trễ thuốc trong dữ liệu mẫu.
@@ -143,6 +143,15 @@ p.on('pageerror', (e) => errs.push(e.message));
     await expectScreen(/Đã lưu \(bản thử/); await expectScreen('Bố chưa xem', 3000).catch(() => expectScreen(/Bố chưa xem/));
     await back(); await expectScreen('Bố mẹ hôm nay');
   });
+  await step('Nhắn bố bằng giọng nói: Ghi âm (giải thích trước khi xin micro) › Dừng › Gửi › lịch sử có lời nhắn giọng nói', async () => {
+    await tap('💬 Nhắn bố'); await expectScreen('Chọn nhanh');
+    await tap('🎤 Ghi âm lời nhắn', { exact: true }); // Trình duyệt thử đã cho phép micro sẵn: có hộp giải thích thì bấm Tiếp tục.
+    await p.waitForTimeout(500); if (await onScreen('Cho An Tâm dùng micro?')) await tap('Tiếp tục', { exact: true });
+    await expectScreen(/■ Dừng ghi/, 8000); await p.waitForTimeout(2500); await tap(/■ Dừng ghi/);
+    await expectScreen(/🎤 Lời nhắn \d+ giây/, 8000); await tap('Gửi lời nhắn cho bố', { exact: true });
+    await expectScreen(/🎤 Lời nhắn giọng nói/);
+    await back(); await expectScreen('Bố mẹ hôm nay');
+  });
   // Thuốc
   await step('Tab Thuốc', async () => { await tab('Thuốc'); await expectScreen('Thuốc của bố mẹ'); });
   await step('Thuốc › Quét đơn › Quay lại về Thuốc', async () => { await tap('📷  Quét đơn thuốc'); await expectScreen('Thử với đơn thuốc mẫu'); await back(); await expectScreen('Thuốc của bố mẹ'); });
@@ -236,8 +245,14 @@ p.on('pageerror', (e) => errs.push(e.message));
   });
   await step('Bố thấy lời nhắn của con thật to → Đã xem', async () => {
     await expectScreen('“Bố nhớ uống thuốc nhé”'); await expectScreen('Con Hà nhắn bố', 3000).catch(() => expectScreen(/Con Hà nhắn bố/));
-    await tap('Đã xem', { exact: true }); await p.waitForTimeout(300);
+    // Lời nhắn chữ ở trên, lời nhắn giọng nói ở dưới: bấm "Đã xem" của lời nhắn chữ.
+    await p.getByRole('button', { name: 'Đã xem', exact: true }).filter({ visible: true }).first().click(); await p.waitForTimeout(300);
     if (await onScreen('“Bố nhớ uống thuốc nhé”')) throw new Error('lời nhắn vẫn còn sau khi bấm Đã xem');
+  });
+  await step('Bố thấy lời nhắn giọng nói: nút "▶ Nghe lời con nhắn" to → Nghe → Đã xem', async () => {
+    await expectScreen(/▶ Nghe lời con nhắn/); await tap(/▶ Nghe lời con nhắn/); await p.waitForTimeout(500);
+    await tap('Đã xem', { exact: true }); await p.waitForTimeout(300);
+    if (await onScreen(/▶ Nghe lời con nhắn/)) throw new Error('lời nhắn giọng nói vẫn còn');
   });
   await step('Bố xem xong lời nhắn → bấm một câu trả lời "Cảm ơn con ❤" → câu trả lời biến mất', async () => {
     await expectScreen(/Trả lời con Hà:/); await tap('Cảm ơn con ❤', { exact: true }); await p.waitForTimeout(300);

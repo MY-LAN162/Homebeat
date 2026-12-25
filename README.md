@@ -232,7 +232,12 @@ Ba người rà soát chạy song song: giao diện và dễ dùng, ngôn ngữ 
 - **Gửi danh sách thuốc cần mua** (tab Thuốc): thuốc còn ≤ 7 ngày, số viên cần mua cho 30 ngày, gửi qua Zalo.
 - **Máy con nhắc lịch khám của bố mẹ**: tối hôm trước và 2 tiếng trước, ghi ai đưa đi và số câu hỏi đã chuẩn bị. Bấm thông báo mở màn hình chuẩn bị đi khám.
 - **Tóm tắt tuần** tối Chủ nhật trên máy con: % uống thuốc, số ngày báo ổn, huyết áp trung bình. Tính trên máy, không gửi đi đâu.
-- Đã chạy: 137 kiểm thử app, `test:rules` 30/30, `npm run e2e` 54/54.
+- **Lời nhắn bằng giọng nói** (`src/components/VoiceRecorder.tsx`, `src/services/voice.ts`, thư viện `expo-audio`, `expo-file-system`).
+  - Con bấm "🎤 Ghi âm lời nhắn", nói tối đa 30 giây (đủ 30 giây thì tự dừng), nghe thử rồi gửi. Trước khi xin quyền micro, app giải thích.
+  - File ghi âm nhỏ: AAC 32 kbit/s một kênh, khoảng 120 KB cho 30 giây. File được nhúng vào tin nhắn trên Firestore, vì Firebase Storage cần gói trả phí. Luật máy chủ chỉ nhận chuỗi `data:audio/...`, tối đa 250.000 ký tự, độ dài ≤ 60 giây.
+  - Máy bố mẹ: đọc to một câu báo rồi tự phát giọng của con (nếu bật tự đọc), có nút to "▶ Nghe lời con nhắn". Phát to cả khi iPhone đang để im lặng.
+  - **Cần build lại bản cài** (thư viện có phần chạy trên máy). Chưa nghe thử trên điện thoại thật; trên trình duyệt đã ghi, gửi và phát được (`npm run e2e`, micro giả).
+- Đã chạy: 137 kiểm thử app, `test:rules` 31/31, `npm run e2e` 56/56, gói JS Android build được.
 - **Cần điện thoại thật** để nghe giọng đọc tiếng Việt và chỉnh tốc độ đọc (hiện để 0,8).
 
 ## Pháp lý và quyền riêng tư (25/12/2026)

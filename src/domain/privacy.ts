@@ -33,7 +33,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       'Ảnh viên thuốc do con chụp (thu nhỏ, lưu cùng thông tin thuốc để máy bố mẹ hiện khi đến giờ uống).',
       'Ảnh đơn thuốc: máy đọc chữ ngay trên điện thoại (Google ML Kit / Apple Vision), ảnh không được gửi lên máy chủ và không được lưu lại; chỉ lưu tên thuốc, giờ uống sau khi bạn kiểm tra.',
       'Vị trí của bố mẹ, chỉ khi bố mẹ bấm SOS.',
-      'Lời nhắn con gửi bố mẹ, lúc bố mẹ bấm "Đã xem", và tên người con bấm "Đã thấy" khi bố mẹ bấm SOS.',
+      'Lời nhắn con gửi bố mẹ (bằng chữ hoặc giọng nói tối đa 30 giây), câu trả lời bố mẹ bấm gửi lại, lúc bố mẹ bấm "Đã xem", và tên người con bấm "Đã thấy" khi bố mẹ bấm SOS. Lời nhắn chỉ người trong gia đình nghe / xem được.',
       'Lịch khám, câu hỏi cho bác sĩ. Lời bác sĩ đã ghi chỉ giữ trên máy ghi, trừ khi bạn bấm chia sẻ với cả nhà.',
       'Mức pin và thời điểm máy bố mẹ còn hoạt động (để báo khi máy mất tín hiệu).',
       'Mã nhận thông báo của máy (để gửi cảnh báo), loại máy (Android / iPhone).',

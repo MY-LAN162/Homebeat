@@ -135,6 +135,10 @@ export interface Message {
   seenAt?: string;
   /** Bố mẹ trả lời các con (bấm một câu có sẵn trên máy bố mẹ). `from` khi đó là "Bố", "Mẹ"... */
   fromParent?: boolean;
+  /** Lời nhắn bằng giọng nói: "data:audio/...;base64,..." (tối đa 30 giây). */
+  audio?: string;
+  /** Độ dài lời nhắn giọng nói (giây). */
+  dur?: number;
 }
 
 export interface Appointment {

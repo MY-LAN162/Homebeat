@@ -105,7 +105,7 @@ interface Store {
   /** Máy con: bấm "Con đã thấy" SOS, máy bố mẹ hiện để yên tâm. */
   ackSos: (id: string) => void;
   /** Máy con: gửi lời nhắn cho bố/mẹ. */
-  sendMessage: (memberId: string, text: string, from: string) => void;
+  sendMessage: (memberId: string, text: string, from: string, voice?: { audio: string; dur: number }) => void;
   /** Máy bố mẹ: trả lời các con bằng một câu có sẵn. */
   replyToChildren: (memberId: string, text: string) => void;
   /** Máy bố mẹ: bấm "Đã xem" lời nhắn. */
@@ -532,10 +532,10 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
         const m = data.members.find((x) => x.id === ev.memberId);
         if (m) alertParent(m.id, sosAckPush(m, by));
       },
-      sendMessage: (memberId, text, from) => {
-        const t = text.trim().slice(0, 100);
+      sendMessage: (memberId, text, from, voice) => {
+        const t = (voice ? text || '🎤 Lời nhắn bằng giọng nói' : text).trim().slice(0, 100);
         if (!t) return;
-        update((d) => ({ ...d, myName: from, messages: [...(d.messages ?? []), { id: newId('msg'), memberId, from, text: t, at: iso() }] }));
+        update((d) => ({ ...d, myName: from, messages: [...(d.messages ?? []), { id: newId('msg'), memberId, from, text: t, at: iso(), ...(voice ?? {}) }] }));
         const m = data.members.find((x) => x.id === memberId);
         if (m) alertParent(m.id, messagePush(m, from, t));
       },

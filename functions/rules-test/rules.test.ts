@@ -387,6 +387,15 @@ describe('đợt bảo mật 13/11: máy bố mẹ bị lợi dụng, mã kết 
     await assertFails(updateDoc(fam('bo', 'messages', 'r1'), { text: 'sửa lời' }));
   });
 
+  test('lời nhắn giọng nói: chỉ nhận âm thanh nhúng, giới hạn độ dài', async () => {
+    const V = { id: 'v1', memberId: 'bo', from: 'Hà', text: '🎤 Lời nhắn bằng giọng nói', at: '2026-12-25T01:00:00.000Z', audio: 'data:audio/mp4;base64,AAAA', dur: 12 };
+    await assertSucceeds(setDoc(fam('con', 'messages', 'v1'), V));
+    await assertSucceeds(setDoc(fam('con', 'messages', 'v2'), { ...V, id: 'v2', audio: 'data:audio/webm;codecs=opus;base64,AAAA' }));
+    await assertFails(setDoc(fam('con', 'messages', 'v3'), { ...V, id: 'v3', audio: 'https://ke-gian.example/a.mp3' }));
+    await assertFails(setDoc(fam('con', 'messages', 'v4'), { ...V, id: 'v4', audio: 'data:audio/mp4;base64,' + 'A'.repeat(250001) }));
+    await assertFails(setDoc(fam('con', 'messages', 'v5'), { ...V, id: 'v5', dur: 600 }));
+  });
+
   test('ảnh thuốc phải là ảnh nhúng, không phải đường link ra ngoài', async () => {
     await assertFails(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'https://ke-gian.example/theo-doi.jpg' }));
     await assertSucceeds(setDoc(fam('con', 'medications', 'amlo'), { ...MED, photoUri: 'data:image/jpeg;base64,/9j/4AAQ' }));

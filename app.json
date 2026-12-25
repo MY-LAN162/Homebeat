@@ -83,7 +83,13 @@
           "speechRecognitionPermission": "An Tâm chuyển lời bác sĩ dặn thành chữ để bạn đọc lại."
         }
       ],
-      "./plugins/withMlkitOcr"
+      "./plugins/withMlkitOcr",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "An Tâm dùng micro để ghi lời bác sĩ dặn và lời nhắn bằng giọng nói cho bố mẹ."
+        }
+      ]
     ],
     "scheme": "homebeat",
     "runtimeVersion": {
