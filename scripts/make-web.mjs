@@ -20,4 +20,7 @@ ${src}
 </html>
 `;
 fs.writeFileSync('landing/index.html', html);
+// Ảnh chụp màn hình và video quay app (tạo bằng scripts/make-media.mjs).
+fs.rmSync('landing/media', { recursive: true, force: true });
+fs.cpSync('web/media', 'landing/media', { recursive: true });
 console.log('Đã tạo landing/index.html (' + Math.round(html.length / 1024) + ' KB). Trang tải app: landing/tai.html');

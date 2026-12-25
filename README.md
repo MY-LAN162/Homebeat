@@ -189,6 +189,18 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 1. **Miễn phí, làm trước:** Expo (build file cài Android, 30 lần/tháng miễn phí) → Firebase gói Spark (đồng bộ 2 máy, đưa trang web lên `*.web.app`) → thử trên điện thoại thật, sửa lỗi.
 2. **Tốn phí, làm cuối cùng:** Google Play Console (25 USD, một lần: thanh toán, mã giới thiệu, lên Google Play) · Apple Developer (99 USD/năm: bản iPhone) · Firebase Blaze (trả theo dùng: Cloud Functions báo đúng giờ hơn, kiểm tra hóa đơn) · tên miền riêng (vd antam.vn) · xin Apple quyền "Critical Alerts" cho SOS (đi kèm Apple Developer).
 
+## Trang web làm lại phần đầu, có ảnh và video thật (25/12/2026)
+
+Lan góp ý: trang không thu hút, không có thông điệp nổi bật, không có ảnh và video. Đã sửa:
+- **Phần đầu trang** có thông điệp lớn: "Con ở xa vẫn biết bố mẹ hôm nay ổn". Kèm hai nút "Dùng thử miễn phí 30 ngày" và "▶ Xem video 30 giây".
+- **4 điểm nổi bật** ngay dưới thông điệp: SOS miễn phí mãi mãi · Bố mẹ bấm 1 nút · Đọc to tiếng Việt · Không quảng cáo, không bán dữ liệu.
+- **Ảnh màn hình app thật** (máy bố và máy con), thay cho khung điện thoại vẽ bằng code. Trên điện thoại, ảnh hiện ngay trong màn hình đầu.
+- **Video 30 giây** quay màn hình app: con nhắn bố → bố xem, trả lời "Cảm ơn con ❤" → đến giờ uống thuốc → con thấy. Có bản MP4 và WebM để chạy trên mọi trình duyệt.
+- **Dải ảnh app** kéo ngang, có nút ‹ › và phím mũi tên: uống thuốc, bố trả lời, thẻ y tế, con nhắn bố, một ngày của bố.
+- Ảnh và video tạo bằng `node scripts/make-media.mjs` từ bản dùng thử với dữ liệu mẫu (Bố Hùng, Mẹ Thu, con Hà, không phải người thật), lưu ở `web/media/`. App đổi thì chạy lại lệnh này. `scripts/make-web.mjs` chép thư mục media sang `landing/`.
+- Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
+- Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
+
 ## Tổng kết đợt 25/12/2026 và việc còn lại
 
 **Đã làm trong đợt này** (chi tiết ở các mục bên dưới):

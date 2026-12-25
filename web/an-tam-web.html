@@ -66,7 +66,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Hero */
 .hero { padding-block: clamp(36px, 6vw, 76px) clamp(48px, 7vw, 92px); position: relative; overflow: hidden; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "copy shots" "wins shots"; column-gap: clamp(28px, 5vw, 64px); row-gap: 22px; align-items: center; }
+.hero-copy { grid-area: copy; } .shots { grid-area: shots; } .wins { grid-area: wins; align-self: start; }
+@media (max-width: 920px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "shots" "wins"; } }
 @media (max-width: 920px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
 .hero-copy { display: grid; gap: 22px; min-width: 0; }
 .hero h1 { font-size: clamp(38px, 5.8vw, 68px); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; }
@@ -300,6 +302,44 @@ footer nav a { color: inherit; }
 footer { border-top: 1px solid var(--line); padding-block: 34px; font-size: 15px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
 footer b { color: var(--pulse); }
+
+/* Phần đầu trang mới: ảnh app thật, điểm nổi bật, video, dải ảnh */
+.wins { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wins li { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.wins svg { grid-row: span 2; width: 30px; height: 30px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wins li:first-child svg { stroke: var(--pulse); }
+.wins b { font-size: 16px; line-height: 1.25; }
+.wins span { font-size: 14px; color: var(--muted); line-height: 1.35; }
+.shots { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); align-items: end; gap: 0; min-width: 0; }
+.shot { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.shot img { width: 100%; height: auto; display: block; border-radius: 28px; border: 8px solid var(--phone); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .55); background: var(--screen); }
+.shot.small { margin-left: -14%; margin-bottom: -6%; z-index: 1; }
+.shot figcaption { font-size: 13px; font-weight: 700; color: var(--muted); }
+.film { background: var(--night); color: var(--night-ink); padding-block: clamp(48px, 7vw, 88px); }
+.film .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.film h2 { color: var(--night-ink); margin-top: 10px; }
+.film .eyebrow { color: #F0A090; }
+.film-steps { list-style: none; counter-reset: f; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
+.film-steps li { counter-increment: f; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; }
+.film-steps li::before { content: counter(f); grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.film-steps b { font-size: 18px; }
+.film-steps span { color: #C9D3CF; }
+.film .fine { color: #9FAAA6; margin-top: 16px; }
+.film-box video { width: 100%; max-width: 360px; max-height: 82vh; object-fit: contain; height: auto; display: block; margin-inline: auto; border-radius: 28px; border: 8px solid #050807; background: #000; }
+.gallery { padding-block: clamp(48px, 7vw, 88px) 24px; }
+.strip { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 18px; }
+.strip figure { flex: 0 0 min(250px, 72vw); scroll-snap-align: start; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.strip img { width: 100%; height: auto; border-radius: 22px; border: 6px solid var(--phone); background: var(--screen); }
+.strip figcaption { font-size: 15px; color: var(--muted); line-height: 1.4; }
+.strip figcaption b { display: block; color: var(--ink); font-size: 17px; }
+.strip-nav { display: flex; gap: 10px; justify-content: flex-end; }
+.strip-nav button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 26px; cursor: pointer; }
+.strip-nav button:focus-visible, .strip:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+@media (max-width: 900px) {
+  .film .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shots { max-width: 520px; margin-inline: auto; }
+}
+@media (max-width: 520px) { .wins { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <header class="top">
@@ -323,55 +363,64 @@ footer b { color: var(--pulse); }
   <section class="hero" aria-labelledby="heroH">
     <div class="wrap">
       <div class="hero-copy">
-        <span class="eyebrow">Cho con ở xa và bố mẹ ở nhà</span>
-        <h1 id="heroH">Mỗi sáng một lời <em>“Con ơi, bố ổn”</em>.</h1>
-        <p class="lead">An Tâm nhắc bố mẹ uống thuốc đúng giờ, để bố mẹ báo bình an bằng một nút bấm, và báo ngay cho con khi có điều bất thường. Con ở xa vẫn yên tâm, bố mẹ không phải học điện thoại.</p>
+        <span class="eyebrow">Ứng dụng chăm bố mẹ từ xa</span>
+        <h1 id="heroH">Con ở xa vẫn biết <em>bố mẹ hôm nay ổn</em>.</h1>
+        <p class="lead">An Tâm nhắc bố mẹ uống thuốc đúng giờ, và báo ngay cho con khi bố mẹ quên thuốc, thấy mệt hay bấm SOS. Bố mẹ chỉ bấm một nút to. Con nhìn một màn hình là biết hết.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#dang-ky">Dùng thử miễn phí 30 ngày</a>
-          <a class="btn btn-ghost" href="#mot-ngay">Xem một ngày với An Tâm</a>
-        </div>
-        <div class="chips-row">
-          <span class="pill">Không cần thẻ thanh toán</span>
-          <span class="pill">Nút SOS miễn phí mãi mãi</span>
-          <span class="pill">Chữ to, đọc to tiếng Việt</span>
-          <span class="pill">Không quảng cáo, không bán dữ liệu</span>
+          <a class="btn btn-ghost" href="#video">▶ Xem video 30 giây</a>
         </div>
       </div>
 
-      <div class="duo">
-        <div>
-          <div class="tag">Máy của bố</div>
-          <div class="phone"><div class="screen">
-            <div class="s-date">Thứ Hai, 7:10 sáng · Mùng 4 tháng 11 âm lịch</div>
-            <div class="s-hi">Con chào bố, chúc bố buổi sáng vui khỏe</div>
-            <div class="s-ok" id="okBox">
-              <span id="okText">Bấm để các con biết hôm nay bố vẫn ổn</span>
-              <button type="button" id="okBtn">Con ơi, bố ổn</button>
-            </div>
-            <div class="s-card"><span class="s-k">Thuốc lần tới</span><span class="s-v">12:00 trưa · 1 viên rưỡi</span></div>
-            <div class="s-card"><span class="s-k">Mai đi khám</span><span class="s-v">Tim mạch 8:00 · BV Chợ Rẫy</span></div>
-            <div class="s-sos">SOS · Giữ 3 giây</div>
-          </div></div>
-        </div>
-        <div>
-          <div class="tag">Máy của con</div>
-          <div class="phone"><div class="screen">
-            <div class="s-hi">Bố mẹ hôm nay</div>
-            <div class="s-alert">Mẹ chưa uống thuốc 12:00 · đã nhắc 2 lần</div>
-            <div class="s-card s-arrive" id="arrive">
-              <div class="s-row"><span class="s-v">Bố Hùng</span><span class="s-badge" id="boBadge">Chưa điểm danh</span></div>
-              <span class="s-k">Điểm danh</span><span class="s-v" id="boTime">—</span>
-              <span class="s-k">Huyết áp sáng</span><span class="s-v">132/84</span>
-            </div>
-            <div class="s-card">
-              <div class="s-row"><span class="s-v">Mẹ Thu</span><span class="s-badge">Cần chú ý</span></div>
-              <span class="s-k">Thuốc hôm nay</span><span class="s-v">1/3 lần</span>
-            </div>
-          </div></div>
-        </div>
-        <svg class="beat" id="beat" viewBox="0 0 520 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 H170 L188 26 L198 8 L212 42 L224 16 L234 26 H520"/></svg>
-        <p class="hint" id="hint">Thử bấm “Con ơi, bố ổn” trên máy của bố.</p>
+      <div class="shots" aria-label="Ảnh chụp màn hình app An Tâm">
+        <figure class="shot big"><img src="media/bo-trang-chu.jpg" width="780" height="1688" alt="Màn hình của bố: lời chào, thẻ thuốc 12:00 đã trễ 40 phút, nút Con ơi bố ổn, nút SOS" fetchpriority="high"><figcaption>Máy của bố</figcaption></figure>
+        <figure class="shot small"><img src="media/con-trang-chu.jpg" width="780" height="1688" alt="Màn hình của con: bố nhắn Cảm ơn con, mẹ chưa uống thuốc 7:30, sắp hết thuốc" loading="lazy"><figcaption>Máy của con</figcaption></figure>
       </div>
+      <ul class="wins" aria-label="Điểm nổi bật">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/></svg><b>SOS miễn phí mãi mãi</b><span>Kể cả khi hết hạn gói</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg><b>Bố mẹ bấm 1 nút</b><span>“Con ơi, bố ổn” mỗi sáng</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg><b>Đọc to tiếng Việt</b><span>Chữ to, lời nhắn bằng giọng nói</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><b>Không quảng cáo</b><span>Không bán dữ liệu, bố mẹ tự đồng ý</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="video" class="film" aria-labelledby="videoH">
+    <div class="wrap">
+      <div class="film-copy">
+        <span class="eyebrow">Xem app chạy thật</span>
+        <h2 id="videoH">Một buổi trưa với An Tâm, trong 30 giây</h2>
+        <ol class="film-steps">
+          <li><b>Con nhắn bố</b><span>Chọn câu có sẵn hoặc ghi âm giọng nói, bấm gửi.</span></li>
+          <li><b>Máy bố hiện chữ thật to, tự đọc to</b><span>Bố bấm “Đã xem”, rồi trả lời “Cảm ơn con ❤” bằng một chạm.</span></li>
+          <li><b>Đến giờ thuốc, máy nhắc</b><span>Bố bấm “Bố đã uống”. Bấm nhầm thì hoàn tác được.</span></li>
+          <li><b>Con thấy ngay</b><span>Trên máy con: bố đã uống thuốc, bố vừa nhắn lại.</span></li>
+        </ol>
+        <p class="fine">Quay màn hình bản dùng thử với dữ liệu mẫu (Bố Hùng, Mẹ Thu, con Hà).</p>
+      </div>
+      <div class="film-box">
+        <video poster="media/an-tam-demo-poster.jpg" controls playsinline muted preload="metadata" width="780" height="1688" aria-label="Video quay màn hình app An Tâm, 30 giây">
+          <source src="media/an-tam-demo.webm" type="video/webm">
+          <source src="media/an-tam-demo.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery" aria-labelledby="galH">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Ảnh chụp từ app</span>
+        <h2 id="galH">Chữ to, ít nút, ai cũng dùng được</h2>
+      </div>
+      <div class="strip" id="strip" tabindex="0" aria-label="Ảnh chụp màn hình, kéo ngang để xem thêm">
+        <figure><img src="media/bo-uong-thuoc.jpg" width="780" height="1688" loading="lazy" alt="Màn hình uống thuốc của bố"><figcaption><b>Đến giờ uống thuốc</b>Máy đọc to tên thuốc, số viên, có ảnh viên thuốc.</figcaption></figure>
+        <figure><img src="media/bo-tra-loi.jpg" width="780" height="1688" loading="lazy" alt="Bố trả lời con bằng một chạm"><figcaption><b>Bố trả lời một chạm</b>Không cần gõ chữ: “Cảm ơn con”, “Gọi cho bố nhé”.</figcaption></figure>
+        <figure><img src="media/bo-the-y-te.jpg" width="780" height="1688" loading="lazy" alt="Thẻ y tế của bố"><figcaption><b>Thẻ y tế</b>Dị ứng, nhóm máu, thuốc đang uống, đưa người cấp cứu xem.</figcaption></figure>
+        <figure><img src="media/con-nhan-bo.jpg" width="780" height="1688" loading="lazy" alt="Con nhắn bố"><figcaption><b>Con nhắn bố</b>Câu có sẵn, tự gõ, hoặc ghi âm giọng nói 30 giây.</figcaption></figure>
+        <figure><img src="media/con-chi-tiet-bo.jpg" width="780" height="1688" loading="lazy" alt="Một ngày của bố trên máy con"><figcaption><b>Một ngày của bố</b>Hồ sơ sức khỏe, uống thuốc, điểm danh, huyết áp.</figcaption></figure>
+      </div>
+      <div class="strip-nav"><button type="button" id="prevShot" aria-label="Ảnh trước">‹</button><button type="button" id="nextShot" aria-label="Ảnh sau">›</button></div>
     </div>
   </section>
 
@@ -758,7 +807,7 @@ footer b { color: var(--pulse); }
 
   /* Hero: bấm "ổn" bên máy bố, nhịp tim chạy sang máy con */
   var okBtn = $('okBtn');
-  okBtn.addEventListener('click', function () {
+  if (okBtn) okBtn.addEventListener('click', function () {
     var box = $('okBox'), done = box.classList.contains('done');
     if (done) return;
     box.classList.add('done');
@@ -831,6 +880,15 @@ footer b { color: var(--pulse); }
   var ua = navigator.userAgent || '';
   if (/Android/i.test(ua)) $('storeAndroid').classList.add('mine');
   if (/iPhone|iPad|iPod/i.test(ua)) $('storeIos').classList.add('mine');
+
+  /* Dải ảnh: nút trước / sau và phím mũi tên */
+  var strip = $('strip');
+  if (strip) {
+    var step = function (d) { var f = strip.querySelector('figure'); strip.scrollBy({ left: d * ((f ? f.getBoundingClientRect().width : 250) + 18), behavior: 'smooth' }); };
+    $('prevShot').addEventListener('click', function () { step(-1); });
+    $('nextShot').addEventListener('click', function () { step(1); });
+    strip.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  }
 
   /* Form đăng ký: lưu vào kho dữ liệu của trang (mỗi người một bản, chỉ quản trị đọc được) */
   var form = $('signup'), msg = $('formMsg');

@@ -33,6 +33,9 @@
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
         "ACCESS_NOTIFICATION_POLICY"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
