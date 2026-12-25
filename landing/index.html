@@ -350,6 +350,21 @@ footer b { color: var(--pulse); }
   .shots { max-width: 520px; margin-inline: auto; }
 }
 @media (max-width: 520px) { .wins { grid-template-columns: minmax(0, 1fr); } }
+
+.all { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .all { grid-template-columns: minmax(0, 1fr); } }
+.all-g { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.all-g p { color: var(--muted); font-size: 15px; }
+.all-g ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 9px; }
+.all-g li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 15.5px; line-height: 1.4; }
+.all-g li::before { content: "✓"; color: var(--green); font-weight: 800; }
+
+.film .wrap.story-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: clamp(40px, 6vw, 72px); }
+video.story { max-width: 1040px; }
+.story-lead { color: #C9D3CF; font-size: 18px; max-width: 70ch; }
+video.story { width: 100%; height: auto; display: block; border-radius: 20px; background: #000; box-shadow: 0 30px 60px -30px #000; }
+.film-h { font-size: clamp(24px, 3vw, 32px); color: var(--night-ink); margin-top: 10px; }
 </style>
 
 <header class="top">
@@ -395,11 +410,21 @@ footer b { color: var(--pulse); }
     </div>
   </section>
 
-  <section id="video" class="film" aria-labelledby="videoH">
+  <section id="video" class="film" aria-labelledby="storyH">
+    <div class="wrap story-wrap">
+      <span class="eyebrow">Câu chuyện của một gia đình</span>
+      <h2 id="storyH">Một ngày của Hà và bố, khi có An Tâm</h2>
+      <p class="story-lead">Hà đi làm ở thành phố, bố sống một mình ở quê. Sáng bố báo ổn, trưa máy nhắc thuốc, chiều bố khó thở là Hà biết ngay, tối Hà gửi bố lời nhắn bằng giọng nói.</p>
+      <video class="story" poster="media/an-tam-cau-chuyen-poster.jpg" controls playsinline muted preload="metadata" width="1280" height="720" aria-label="Video hoạt hình: một ngày của Hà và bố với An Tâm, 48 giây">
+        <source src="media/an-tam-cau-chuyen.webm" type="video/webm">
+        <source src="media/an-tam-cau-chuyen.mp4" type="video/mp4">
+      </video>
+      <p class="fine">Video hoạt hình, nhân vật minh họa.</p>
+    </div>
     <div class="wrap">
       <div class="film-copy">
         <span class="eyebrow">Xem app chạy thật</span>
-        <h2 id="videoH">Một buổi trưa với An Tâm, trong 30 giây</h2>
+        <h3 id="videoH" class="film-h">Và đây là app chạy thật, trong 30 giây</h3>
         <ol class="film-steps">
           <li><b>Con nhắn bố</b><span>Chọn câu có sẵn hoặc ghi âm giọng nói, bấm gửi.</span></li>
           <li><b>Máy bố hiện chữ thật to, tự đọc to</b><span>Bố bấm “Đã xem”, rồi trả lời “Cảm ơn con ❤” bằng một chạm.</span></li>
@@ -596,6 +621,21 @@ footer b { color: var(--pulse); }
     </div>
   </section>
 
+  <section id="chuc-nang" aria-labelledby="allH">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Tất cả chức năng</span>
+        <h2 id="allH">34 chức năng, gói nào cũng có đủ</h2>
+      </div>
+      <div class="all">
+        <div class="all-g"><h3>Cho bố mẹ</h3><p>Chữ to, ít nút, máy tự đọc</p><ul><li>Nút “Con ơi, bố ổn” mỗi sáng, bấm nhầm thì hoàn tác</li><li>Nhắc uống thuốc, đọc to tên thuốc, có ảnh viên thuốc</li><li>Không cho bấm “đã uống” quá sớm, tự nhắc lại 2 lần</li><li>Nút SOS giữ 3 giây: gọi con, nhắn tin kèm vị trí, nút gọi 115</li><li>Báo đau ngực, khó thở: các con nhận cảnh báo khẩn</li><li>Ghi huyết áp bằng số to, so với lần đo trước</li><li>Nghe lời nhắn giọng nói của con, trả lời một chạm</li><li>Thẻ y tế đưa người cấp cứu xem</li><li>Ngày âm lịch, lời khen “7 ngày liền uống thuốc đủ”</li><li>4 cỡ chữ, nút đọc to trên mọi màn hình chính</li></ul></div>
+        <div class="all-g"><h3>Cho con</h3><p>Biết tình hình mà không phải hỏi</p><ul><li>Một màn hình xem hôm nay của bố mẹ</li><li>Cảnh báo 3 mức: khẩn cấp, cần chú ý, thông tin</li><li>Trễ thuốc, chưa báo ổn, huyết áp cao, không khỏe</li><li>Máy bố mẹ mất tín hiệu, pin yếu, tắt thông báo</li><li>Nhắn bố mẹ bằng chữ hoặc giọng nói, biết khi bố mẹ đã xem</li><li>Chỉnh cỡ chữ máy bố mẹ từ xa</li><li>Tóm tắt 20:00 mỗi tối và tối Chủ nhật</li><li>Bảng 30 ngày đưa bác sĩ xem, gửi qua Zalo</li></ul></div>
+        <div class="all-g"><h3>Thuốc và đi khám</h3><p>Không quên thuốc, không quên dặn</p><ul><li>Chụp đơn thuốc, máy tự đọc chữ ngay trên điện thoại</li><li>Cảnh báo thuốc có thể trùng với dị ứng</li><li>Thuốc theo đợt, cách ngày, theo thứ trong tuần</li><li>Báo sắp hết thuốc, gửi danh sách cần mua qua Zalo</li><li>Nhắc lịch khám trên máy bố mẹ và máy con</li><li>Gợi ý câu hỏi cho bác sĩ từ nhật ký</li><li>Ghi lời bác sĩ thành chữ, tóm tắt sau buổi khám</li></ul></div>
+        <div class="all-g"><h3>Gia đình và an toàn</h3><p>Thông tin giữ trong nhà</p><ul><li>Mời anh chị em cùng theo dõi bằng mã 6 số</li><li>Theo dõi cả bố, mẹ, ông, bà trong một gia đình</li><li>Hồ sơ sức khỏe: bệnh nền, dị ứng, nhóm máu, BHYT</li><li>Bố mẹ tự bấm đồng ý trước khi chia sẻ</li><li>Chống lừa đảo: máy bố mẹ không đọc mã, không duyệt máy lạ</li><li>Mã hóa dữ liệu trên máy, khóa app bằng vân tay</li><li>Mất mạng thì tự gửi lại cảnh báo khi có mạng</li><li>Con ở nước ngoài vẫn thấy đúng giờ nơi bố mẹ sống</li><li>Xóa toàn bộ dữ liệu gia đình bất cứ lúc nào</li></ul></div>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="cmpH">
     <div class="wrap">
       <div class="sec-head">
@@ -612,6 +652,11 @@ footer b { color: var(--pulse); }
             <tr><th scope="row">SOS kèm vị trí, báo cả nhà</th><td class="us y">✓</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
             <tr><th scope="row">Báo khi máy bố mẹ mất tín hiệu, hết pin</th><td class="us y">✓</td><td class="n">—</td><td class="n">—</td><td class="s">Một số loại</td></tr>
             <tr><th scope="row">Lịch khám, câu hỏi cho bác sĩ, báo cáo 30 ngày</th><td class="us y">✓</td><td class="n">—</td><td class="s">Một số app</td><td class="n">—</td></tr>
+            <tr><th scope="row">Lời nhắn bằng giọng nói, bố mẹ trả lời một chạm</th><td class="us y">✓</td><td class="s">Chỉ khi gọi được</td><td class="n">—</td><td class="s">Một số loại</td></tr>
+            <tr><th scope="row">Đau ngực, khó thở: báo gấp cho cả nhà</th><td class="us y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+            <tr><th scope="row">Thẻ y tế: dị ứng, nhóm máu, thuốc đang uống</th><td class="us y">✓</td><td class="n">—</td><td class="s">Một số app</td><td class="n">—</td></tr>
+            <tr><th scope="row">Chụp đơn thuốc, máy tự đọc chữ; ảnh viên thuốc</th><td class="us y">✓</td><td class="n">—</td><td class="s">Một số app</td><td class="n">—</td></tr>
+            <tr><th scope="row">Cả nhà cùng theo dõi, tóm tắt mỗi tối và mỗi tuần</th><td class="us y">✓</td><td class="n">—</td><td class="n">—</td><td class="s">Một số loại</td></tr>
             <tr><th scope="row">Xưng hô bố, mẹ, ông, bà, con, cháu</th><td class="us y">✓</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
             <tr><th scope="row">Không phải mua thiết bị</th><td class="us y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
           </tbody>

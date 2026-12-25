@@ -201,6 +201,27 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
 - Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
 - Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
 
+## Video kể chuyện gia đình và mục "Tất cả chức năng" (25/12/2026)
+
+- **Video hoạt hình 48 giây** "Một ngày của Hà và bố" (`web/media/an-tam-cau-chuyen.mp4/.webm`), đặt đầu phần video. Nội dung theo giờ trong ngày:
+  - 7:10 bố bấm "Con ơi, bố ổn" → máy Hà hiện "Bố Hùng: Khỏe".
+  - 12:00 máy đọc to nhắc bố uống thuốc → Hà đang họp thấy "Bố đã uống thuốc".
+  - 3:30 chiều bố báo khó thở → máy Hà kêu, Hà gọi ngay → máy bố hiện "Con Hà đã thấy".
+  - 8:00 tối Hà nhận tóm tắt cả ngày và gửi bố lời nhắn bằng giọng nói.
+  - Kết bằng logo, thông điệp và "Dùng thử miễn phí 30 ngày".
+- Nhân vật vẽ minh họa, trên video có ghi rõ là hoạt hình. Dựng từ `web/story/story.html`, quay bằng `node scripts/make-story.mjs`. Font Be Vietnam Pro dùng giấy phép SIL OFL, kèm ở `web/story/fonts/OFL.txt`.
+- Video quay màn hình app vẫn giữ, đặt ngay dưới với tiêu đề "Và đây là app chạy thật".
+- **Mục "Tất cả chức năng"**: 34 chức năng chia 4 nhóm (Cho bố mẹ, Cho con, Thuốc và đi khám, Gia đình và an toàn).
+- **Bảng so sánh** thêm 5 dòng: lời nhắn giọng nói, đau ngực/khó thở báo gấp, thẻ y tế, chụp đơn thuốc, tóm tắt mỗi tối/tuần.
+- Đề xuất chức năng chưa làm, chờ Lan chọn:
+  - chia phiên trực giữa anh chị em;
+  - gợi ý xu hướng huyết áp và giờ uống thuốc;
+  - danh bạ gọi nhanh có ảnh, nút Zalo;
+  - nút "Bố đi ra ngoài / Đã về nhà";
+  - nhắc uống nước, đi bộ;
+  - xuất PDF cho bác sĩ;
+  - video kể chuyện khổ dọc cho Facebook/Zalo.
+
 ## Tổng kết đợt 25/12/2026 và việc còn lại
 
 **Đã làm trong đợt này** (chi tiết ở các mục bên dưới):
