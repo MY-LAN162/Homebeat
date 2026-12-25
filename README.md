@@ -198,6 +198,8 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 - Chức năng mới: lời nhắn giọng nói, bố mẹ trả lời một chạm, chuỗi ngày uống thuốc đủ, âm lịch, thẻ y tế, danh sách thuốc cần mua, máy con nhắc lịch khám, tóm tắt tuần.
 - Trang web: phần chức năng mới, quyền riêng tư, ô đồng ý ở form đăng ký, link pháp lý, thêm hỏi đáp.
 
+**File cài Android (APK) bản 25/12/2026:** https://expo.dev/artifacts/eas/8jZk4lyYmVpM0QcetLPWVwBivsR8YiNiIfVtZoeCl5E.apk (build trên EAS, dự án mylannis-team/homebeat). Bản này chưa nối Firebase nên chạy trên một máy.
+
 **Kết quả kiểm tra cuối:** typecheck, lint, 137 kiểm thử app, `test:rules` 31/31, `npm run e2e` 56/56, `npm run e2e:sync` 21/21, gói JS Android build được, bản APK build trên EAS.
 
 **Việc Lan cần làm (theo thứ tự):**
