@@ -308,8 +308,10 @@ test('gói cước và mã giới thiệu: không tự đổi ngày dùng thử,
 
 test('đăng ký dùng thử từ web: ai cũng gửi được đúng dạng, không ai đọc được', async () => {
   const anon = env.unauthenticatedContext().firestore();
-  const S = { name: 'Hà', phone: '0901234567', email: '', role: 'child', phoneType: 'android', plan: 'medium', ref: 'ABCDEF', at: '2026-11-12T01:00:00.000Z' };
+  const S = { name: 'Hà', phone: '0901234567', email: '', role: 'child', phoneType: 'android', plan: 'medium', ref: 'ABCDEF', at: '2026-11-12T01:00:00.000Z', consent: true };
   await assertSucceeds(setDoc(doc(anon, 'signups', 's1'), S));
+  // Phải tick ô đồng ý.
+  await assertFails(setDoc(doc(anon, 'signups', 's9'), { ...S, consent: false }));
   await assertFails(setDoc(doc(anon, 'signups', 's2'), { ...S, name: '' }));
   await assertFails(setDoc(doc(anon, 'signups', 's3'), { ...S, admin: true }));
   await assertFails(getDoc(doc(anon, 'signups', 's1')));

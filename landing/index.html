@@ -260,7 +260,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ref .fine { color: color-mix(in srgb, var(--night-ink) 60%, var(--night)); }
 
 /* Bảo mật */
-.trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 900px) { .trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .trust { grid-template-columns: minmax(0, 1fr); } }
 .trust div { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 6px; align-content: start; }
@@ -302,6 +302,10 @@ details p { padding-bottom: 18px; color: var(--muted); }
 
 .final { text-align: center; }
 .final .wrap { display: grid; gap: 18px; justify-items: center; }
+.consent { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; color: var(--muted); }
+.consent input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--green, #1F6F5C); }
+footer nav { display: flex; gap: 16px; flex-wrap: wrap; }
+footer nav a { color: inherit; }
 footer { border-top: 1px solid var(--line); padding-block: 34px; font-size: 15px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
 footer b { color: var(--pulse); }
@@ -339,6 +343,7 @@ footer b { color: var(--pulse); }
           <span class="pill">Không cần thẻ thanh toán</span>
           <span class="pill">Nút SOS miễn phí mãi mãi</span>
           <span class="pill">Chữ to, đọc to tiếng Việt</span>
+          <span class="pill">Không quảng cáo, không bán dữ liệu</span>
         </div>
       </div>
 
@@ -346,8 +351,8 @@ footer b { color: var(--pulse); }
         <div>
           <div class="tag">Máy của bố</div>
           <div class="phone"><div class="screen">
-            <div class="s-date">Thứ Hai, 7:10 sáng</div>
-            <div class="s-hi">Chào buổi sáng, bố Hùng</div>
+            <div class="s-date">Thứ Hai, 7:10 sáng · Mùng 4 tháng 11 âm lịch</div>
+            <div class="s-hi">Con chào bố, chúc bố buổi sáng vui khỏe</div>
             <div class="s-ok" id="okBox">
               <span id="okText">Bấm để các con biết hôm nay bố vẫn ổn</span>
               <button type="button" id="okBtn">Con ơi, bố ổn</button>
@@ -467,7 +472,7 @@ footer b { color: var(--pulse); }
       </div>
       <div class="sos-band">
         <div><div class="n">3 giây</div><p>Bố mẹ giữ nút SOS 3 giây, có thời gian hủy nếu bấm nhầm. Máy gọi người đầu tiên và gửi tin nhắn kèm vị trí.</p></div>
-        <div><div class="n">“Con đã thấy”</div><p>Con bấm một nút, máy bố mẹ hiện “Con Hà đã thấy, đang gọi cho bố”. Bố mẹ biết đã có người lo.</p></div>
+        <div><div class="n">“Con đã thấy”</div><p>Con bấm một nút, máy bố mẹ hiện “Con Hà đã thấy SOS của bố”. Bố mẹ biết đã có người lo.</p></div>
         <div><div class="n">Không bao giờ khóa</div><p>Nút SOS miễn phí mãi mãi, kể cả khi gói đã hết hạn. Tính năng cứu người không bao giờ bị khóa.</p></div>
       </div>
     </div>
@@ -489,6 +494,25 @@ footer b { color: var(--pulse); }
           <div class="s-card"><span class="s-k">Nút điểm danh</span><span class="s-v" id="vLine2">Con ơi, bố ổn</span></div>
           <div class="s-card"><span class="s-k">Lời nhắn</span><span class="s-v" id="vLine3">Con Hà nhắn bố: “Bố nhớ uống thuốc nhé”</span></div>
         </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="loveH" style="padding-top: 0">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Những điều nhỏ, ngày nào cũng có</span>
+        <h2 id="loveH">Gần nhau hơn, dù mỗi người một nơi</h2>
+      </div>
+      <div class="visit">
+        <div class="vcard"><span class="k">Giọng nói</span><h3>Lời nhắn bằng giọng của con</h3><p>Con ghi 30 giây, máy bố mẹ tự phát thật to. Không phải gõ chữ, không phải đọc chữ nhỏ.</p></div>
+        <div class="vcard"><span class="k">Một chạm</span><h3>Bố mẹ trả lời được ngay</h3><p>“Cảm ơn con ❤”, “Bố khỏe, con yên tâm”, “Gọi cho bố nhé”. Bấm một nút là các con nhận được.</p></div>
+        <div class="vcard"><span class="k">Cần gấp</span><h3>Đau ngực, khó thở: báo ngay</h3><p>Bố mẹ chọn đau ngực hoặc khó thở là các con nhận cảnh báo khẩn, máy bố mẹ hiện nút gọi 115.</p></div>
+        <div class="vcard"><span class="k">Thẻ y tế</span><h3>Dị ứng, nhóm máu, thuốc đang uống</h3><p>Chữ to trên máy bố mẹ để đưa người cấp cứu xem. Chỉ hiện khi chính bố mẹ đã đồng ý chia sẻ.</p></div>
+        <div class="vcard"><span class="k">Quen thuộc</span><h3>Ngày âm lịch, lời chào của con</h3><p>“Con chào bố, chúc bố buổi sáng vui khỏe”, mùng một, ngày rằm hiện ngay trên màn hình.</p></div>
+        <div class="vcard"><span class="k">Động viên</span><h3>“7 ngày liền bố uống thuốc đủ”</h3><p>Một lời khen nhỏ mỗi ngày giúp bố mẹ nhớ uống thuốc hơn mọi lời nhắc.</p></div>
+        <div class="vcard"><span class="k">Cho con</span><h3>Tóm tắt tối và cuối tuần</h3><p>20:00 mỗi tối và tối Chủ nhật: thuốc, báo ổn, huyết áp của bố mẹ. Tính ngay trên máy con.</p></div>
+        <div class="vcard"><span class="k">Đi mua thuốc</span><h3>Danh sách thuốc sắp hết</h3><p>Gửi qua Zalo cho anh chị em: tên thuốc, cho ai, cần mua bao nhiêu viên.</p></div>
       </div>
     </div>
   </section>
@@ -635,8 +659,11 @@ footer b { color: var(--pulse); }
         <h2 id="trustH">Chỉ người nhà được bạn đồng ý mới xem được</h2>
       </div>
       <div class="trust">
+        <div><h3>Bố mẹ tự đồng ý</h3><span>Máy bố mẹ hỏi rõ bằng chữ to và đọc to. Hồ sơ sức khỏe chỉ gửi đi khi chính bố mẹ bấm “Đồng ý”.</span></div>
+        <div><h3>Không quảng cáo, không bán dữ liệu</h3><span>An Tâm sống bằng gói cước của gia đình. Không theo dõi hành vi, không chia sẻ cho bên quảng cáo.</span></div>
+        <div><h3>Chống lừa đảo qua điện thoại</h3><span>Máy bố mẹ không tạo mã, không duyệt máy lạ. Kẻ gian gọi điện nhờ “đọc mã” cũng không vào được.</span></div>
         <div><h3>Mã hóa trên máy</h3><span>Dữ liệu lưu trên điện thoại được mã hóa, khóa nằm trong vùng bảo mật của máy.</span></div>
-        <div><h3>Người lạ không vào được</h3><span>Biết mã cũng chưa đủ: máy mới phải được người trong nhà bấm Đồng ý.</span></div>
+        <div><h3>Người lạ không vào được</h3><span>Biết mã cũng chưa đủ: máy mới phải được máy của con trong nhà bấm Đồng ý.</span></div>
         <div><h3>Lời bác sĩ ở trên máy</h3><span>Lời ghi buổi khám chỉ nằm trên máy đã ghi, trừ khi bạn chọn chia sẻ với cả nhà.</span></div>
         <div><h3>Xóa bất cứ lúc nào</h3><span>Gia đình tự xóa toàn bộ dữ liệu trên máy chủ, không cần gửi yêu cầu.</span></div>
       </div>
@@ -689,9 +716,10 @@ footer b { color: var(--pulse); }
           </div>
         </div>
         <div class="field"><label for="f-ref">Mã giới thiệu (nếu có)</label><input id="f-ref" name="ref" autocomplete="off" placeholder="Ví dụ: HA2025"></div>
+        <label class="consent"><input type="checkbox" id="f-consent" name="consent"> <span>Tôi đồng ý để An Tâm dùng họ tên, số điện thoại, email ở trên để liên hệ về bản dùng thử, theo <a href="/chinh-sach.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>.</span></label>
         <div class="form-msg" id="formMsg" role="status" hidden></div>
         <button class="btn btn-primary" type="submit">Gửi đăng ký</button>
-        <p class="fine">Chúng tôi chỉ dùng thông tin này để liên hệ về bản dùng thử, không chia sẻ cho bên khác.</p>
+        <p class="fine">Chúng tôi chỉ dùng thông tin này để liên hệ về bản dùng thử, không chia sẻ cho bên khác. Muốn xóa đăng ký: xem <a href="/xoa-du-lieu.html" target="_blank" rel="noopener">Xóa dữ liệu</a>.</p>
       </form>
     </div>
   </section>
@@ -707,6 +735,9 @@ footer b { color: var(--pulse); }
         <details><summary>Con ở nước ngoài có dùng được không?</summary><p>Được. Giờ uống thuốc, giờ điểm danh tính theo nơi bố mẹ sống, nên con ở múi giờ khác vẫn thấy đúng.</p></details>
         <details><summary>Chương trình giới thiệu tính thế nào?</summary><p>Gia đình được giới thiệu giảm 10%, người giới thiệu giảm 5%, cùng trong 2 tháng đầu sau khi gia đình được giới thiệu hết 30 ngày dùng thử và bắt đầu trả phí.</p></details>
         <details><summary>Hết dùng thử mà không trả phí thì sao?</summary><p>App không tự trừ tiền. Nút SOS vẫn dùng được mãi mãi, các tính năng khác tạm dừng cho tới khi gia đình chọn gói.</p></details>
+        <details><summary>An Tâm có quảng cáo hay bán dữ liệu không?</summary><p>Không. An Tâm không có quảng cáo, không dùng công cụ theo dõi hành vi, không bán hay chia sẻ dữ liệu cho bên quảng cáo. Thông tin chỉ để các máy trong gia đình thấy nhau.</p></details>
+        <details><summary>Có người gọi điện xưng là con, nhờ bố mẹ đọc mã thì sao?</summary><p>Máy của bố mẹ không tạo mã và không duyệt máy mới, nên đọc mã cũng không giúp kẻ gian vào được. Máy bố mẹ còn có lời dặn đọc to: “Đừng đọc mã số cho ai qua điện thoại”.</p></details>
+        <details><summary>Bố mẹ không biết chữ hoặc mắt kém?</summary><p>Mọi màn hình chính có nút đọc to tiếng Việt, lời nhắn của con có thể gửi bằng giọng nói. Bố mẹ bấm nút to, không cần gõ chữ.</p></details>
         <details><summary>An Tâm có thay bác sĩ không?</summary><p>Không. An Tâm giúp nhắc lịch, ghi lại và báo tin cho người nhà. Mọi thay đổi thuốc vẫn theo chỉ định của bác sĩ, dược sĩ.</p></details>
       </div>
     </div>
@@ -724,6 +755,7 @@ footer b { color: var(--pulse); }
 <footer>
   <div class="wrap">
     <span>© 2026 KeenDigital · An Tâm</span>
+    <nav aria-label="Pháp lý"><a href="/chinh-sach.html">Quyền riêng tư</a><a href="/dieu-khoan.html">Điều khoản</a><a href="/xoa-du-lieu.html">Xóa dữ liệu</a></nav>
     <span><b>Khi nguy hiểm, gọi ngay 115.</b> An Tâm giúp nhắc lịch và báo tin cho gia đình, không thay thế tư vấn y tế.</span>
   </div>
 </footer>
@@ -818,11 +850,12 @@ footer b { color: var(--pulse); }
     var digits = phone.replace(/^\+84/, '0').replace(/\D/g, '');
     if (!name) { show('err', 'Vui lòng nhập họ tên.'); $('f-name').focus(); return; }
     if (digits.length < 9 || digits.length > 11) { show('err', 'Số điện thoại chưa đúng (cần 9–11 chữ số).'); $('f-phone').focus(); return; }
+    if (!$('f-consent').checked) { show('err', 'Vui lòng tick ô đồng ý để chúng tôi được liên hệ với bạn.'); $('f-consent').focus(); return; }
     var data = {
       name: name.slice(0, 80), phone: phone.slice(0, 20), email: $('f-email').value.trim().slice(0, 120),
       role: (form.querySelector('input[name=role]:checked') || {}).value || 'child',
       phoneType: $('f-phoneType').value, plan: $('f-plan').value,
-      ref: $('f-ref').value.trim().toUpperCase().slice(0, 20), at: new Date().toISOString()
+      ref: $('f-ref').value.trim().toUpperCase().slice(0, 20), at: new Date().toISOString(), consent: true
     };
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     try {
