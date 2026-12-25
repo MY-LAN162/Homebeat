@@ -200,7 +200,7 @@ Nguyên tắc: chỉ thêm tính năng người dùng sẽ dùng thường xuyê
 
 **File cài Android (APK) bản 25/12/2026:** https://expo.dev/artifacts/eas/8jZk4lyYmVpM0QcetLPWVwBivsR8YiNiIfVtZoeCl5E.apk (build trên EAS, dự án mylannis-team/homebeat). Bản này chưa nối Firebase nên chạy trên một máy.
 
-**Kết quả kiểm tra cuối:** typecheck, lint, 137 kiểm thử app, `test:rules` 31/31, `npm run e2e` 56/56, `npm run e2e:sync` 21/21, gói JS Android build được, bản APK build trên EAS.
+**Kết quả kiểm tra cuối:** typecheck, lint, 137 kiểm thử app, `test:rules` 31/31, `npm run e2e` 56/56, `npm run e2e:sync` 21/21, robot bấm thử `npm run audit:buttons` 348 nút trên 28 màn hình (335 chạy đúng, 13 khóa đúng lúc, 0 cần xem), bản APK build trên EAS. Trang dùng thử: https://claude.ai/artifact/82ooNwGBUTM6nyudz4aQt4 · Báo cáo nút: https://claude.ai/artifact/KwsptkchfuSuLdkQCab5Yk · Trang web: https://claude.ai/artifact/HF7CpDnLQPgve1Dcmec7tj
 
 **Việc Lan cần làm (theo thứ tự):**
 1. **Cài APK lên điện thoại Android và thử thật:** giọng đọc tiếng Việt, ghi / nghe lời nhắn giọng nói, chụp ảnh thuốc, quét đơn, nhắc thuốc, SOS.

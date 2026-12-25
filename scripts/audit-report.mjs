@@ -14,9 +14,11 @@ const EXPLAIN = [
   [/SOS · Gọi các con/, 'Nút SOS phải GIỮ 3 giây (chống bấm nhầm); bấm nhẹ thì không gửi. Đúng thiết kế.'],
   [/^⏷⏷/, 'Thẻ của màn hình đang mở: bấm lại thì vẫn ở đó.'],
   [/^Xóa hết$|^Xóa 1 số$/, 'Ô mã đang trống nên chưa có gì để xóa.'],
+  [/^[\uE000-\uF8FF]*(Trang chủ|Thuốc|Đi khám|Gia đình)$/, 'Thẻ của màn hình đang mở (thanh dưới cùng): bấm lại thì vẫn ở đó.'],
+  [/^📷 Chụp ảnh$|^Chọn ảnh có sẵn$/, 'Mở camera / bộ chọn ảnh của máy (cửa sổ của hệ thống, không nằm trong app nên robot không thấy). Đã thử chọn ảnh trong npm run e2e.'],
   [/^Nạp dữ liệu mẫu$/, 'Đang ở dữ liệu mẫu rồi: nạp lại vẫn giống hệt.'],
   // Đã kiểm tra từng nút: đây là lựa chọn đang được chọn sẵn, bấm lại thì giữ nguyên.
-  [/^(Bố|Con|Bố Hùng|1 viên|Hằng ngày|Dùng lâu dài|30 ngày|Hà|Theo tháng|Bình thường|Có|Không nhắc|30 phút|3 giờ|10:00|140\/90|Lớn)$/, 'Lựa chọn đang được chọn sẵn: bấm lại thì giữ nguyên (đúng).'],
+  [/^(Bố|Con|Bố Hùng|1 viên|Hằng ngày|Dùng lâu dài|30 ngày|Hà|Theo tháng|Bình thường|Có|Không nhắc|30 phút|3 giờ|10:00|140\/90|Lớn|Chưa biết)$/, 'Lựa chọn đang được chọn sẵn: bấm lại thì giữ nguyên (đúng).'],
 ];
 const KIND = { nav: ['Mở màn hình', 'ok'], change: ['Đổi trên màn hình', 'ok'], select: ['Được chọn', 'ok'], dialog: ['Hỏi lại / thông báo', 'ok'], external: ['Ra ngoài app', 'ok'], disabled: ['Đang khóa', 'muted'], none: ['Không thấy thay đổi', 'warn'], error: ['Lỗi', 'bad'] };
 
@@ -34,7 +36,7 @@ const sections = R.map((s) => {
     else if (b.kind === 'disabled' && s.name === 'Con: Sửa thuốc' && /^Lưu/.test(b.label)) { tone = 'bad'; label = 'Lỗi, đã sửa'; note = 'Mở thẳng màn hình lúc dữ liệu chưa tải xong thì form trống, nút Lưu bị khóa. Đã sửa: màn hình chờ tải xong mới hiện (12/11).'; fixed++; }
     else if (b.kind === 'disabled') disabled++;
     else ok++;
-    return `<tr class="${tone}"><td>${esc(b.label.replace(/^⏷⏷/, '') || '(biểu tượng)')}</td><td><span class="tag ${tone}">${label}</span></td><td>${esc(note)}</td></tr>`;
+    return `<tr class="${tone}"><td>${esc(b.label.replace(/^⏷⏷/, '').replace(/[\uE000-\uF8FF]/g, '') || '(biểu tượng)')}</td><td><span class="tag ${tone}">${label}</span></td><td>${esc(note)}</td></tr>`;
   }).join('');
   const warn = s.buttons.filter((b) => (b.kind === 'none' && !EXPLAIN.some(([re]) => re.test(b.label))) || b.kind === 'error').length;
   return `<section class="screen" id="s${esc(s.shot)}"><div class="shot"><img alt="Ảnh màn hình ${esc(s.name)}" src="data:image/jpeg;base64,${img}"></div><div class="info"><h3>${esc(s.name)} <small>${s.buttons.length} nút${warn ? ` · <b class="w">${warn} cần xem</b>` : ''}</small></h3><div class="tbl"><table><thead><tr><th>Nút</th><th>Kết quả</th><th>Bấm vào thì</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`;
