@@ -227,7 +227,7 @@ Bố mẹ đo bằng máy như mọi ngày, số đo tự vào An Tâm. Bố m�
   - `test:rules` 33/33;
   - `npm run e2e` 56/56;
   - tạo thử phần Android (`expo prebuild`): đủ quyền, có màn hình chính sách của Health Connect, minSdk 26;
-  - build APK trên EAS: xem kết quả bên dưới.
+  - build APK trên EAS thành công: https://expo.dev/artifacts/eas/DdNs9WI9kC80_Dwax61JsrjIntN-tKEJKsHirpwOowM.apk (bản 2db7d5ce, link hết hạn 10/01/2027). Đã mở file APK ra kiểm tra: minSdk 26, có 2 quyền đọc huyết áp và nhịp tim, không còn quyền `SYSTEM_ALERT_WINDOW`.
 - **Chưa làm / chưa kiểm tra được:**
   - **Thử với máy đo thật:** cần điện thoại Android và một máy đo có app ghi vào Health Connect.
   - **iPhone (Apple Health):** chưa làm, vì app chưa có bản iPhone. Thư viện HealthKit cần thêm module gốc.
