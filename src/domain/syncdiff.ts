@@ -200,7 +200,7 @@ export function mergeRemote<T extends SharedData>(local: T, remote: RemoteSnapsh
   if (remote.settings) {
     next.settings = { ...local.settings, ...remote.settings };
     // Cài đặt không bắt buộc mà máy chủ không còn (vd con tắt nhắc đo huyết áp) thì bỏ trên máy này luôn.
-    for (const k of ['bpRemind', 'timeZone', 'autoSpeak'] as const) if (!(k in remote.settings)) delete next.settings[k];
+    for (const k of ['bpRemind', 'timeZone', 'autoSpeak', 'duty'] as const) if (!(k in remote.settings)) delete next.settings[k];
   }
   // Danh sách người lấy từ máy chủ không có lastSeenAt/battery: giữ lại giá trị cũ rồi ghi đè bằng nhịp mới.
   next.members = mergeHeartbeats(next.members, remote.heartbeats ?? {}, local.members);

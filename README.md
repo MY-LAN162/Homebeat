@@ -201,6 +201,29 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
 - Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
 - Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
 
+## Chia phiên trực giữa anh chị em (27/12/2026)
+
+Mỗi tuần một người con nhận cảnh báo "cần chú ý" trước, để cả nhà không bị báo dồn dập cùng lúc.
+- **Gửi theo phiên trực:** trễ thuốc, chưa báo ổn, huyết áp cao, "không khỏe", hết thuốc / không uống được. Các thông báo này chỉ tới máy người trực. Anh chị em khác vẫn thấy cảnh báo trong app.
+- **Luôn báo cả nhà, không theo phiên:** SOS, đau ngực, khó thở. Lời nhắn của bố mẹ cũng gửi cả nhà.
+- **Báo bù:** trễ thuốc hoặc chưa báo ổn quá 30 phút mà vẫn chưa xong thì máy của mọi người cũng tự báo, ghi "Tuần này Hà trực…".
+- **An toàn khi thiếu máy:** máy người trực chưa có mã nhận thông báo (chưa cài app, tắt thông báo) thì gửi tất cả như trước.
+- **Màn hình** "Chia phiên trực" (tab Gia đình hoặc dòng "Tuần này … trực" trên trang chủ của con):
+  - bật / tắt chia phiên;
+  - thứ tự trực (đổi thứ tự chỉ áp dụng từ tuần sau);
+  - lịch các tuần tới;
+  - **đổi lượt** khi bận: người thay trực tuần này, người bận trực bù vào lượt của người kia, không ai phải trực 2 tuần liền.
+- **Máy bố mẹ:** dòng "Tuần này con Hà lo cho bố", bấm để gọi.
+- **Cách nhận ra máy của ai:** máy con ghi kèm tên người dùng máy (tên ký khi nhắn bố mẹ). Mỗi người cần ký đúng tên như trong danh sách.
+- **Tuần tính từ thứ Hai** theo giờ nơi bố mẹ sống. Lịch đồng bộ cho cả nhà trong phần cài đặt gia đình. Firestore rules kiểm tra dữ liệu: tối đa 10 người, ngày đúng dạng, tên máy tối đa 60 ký tự.
+- **Kiểm tra:**
+  - typecheck và lint sạch;
+  - 145 kiểm thử app, thêm 8 bài cho phiên trực;
+  - `test:rules` đạt hết, thêm bài cho phiên trực;
+  - `npm run e2e` 56/56;
+  - chụp màn hình bản dùng thử: đổi lượt cập nhật đúng trang chủ của con và máy bố.
+- **Chưa kiểm tra được:** gửi thông báo thật tới đúng máy người trực. Việc này cần Firebase thật và 2 điện thoại.
+
 ## Video kể chuyện gia đình và mục "Tất cả chức năng" (25/12/2026)
 
 - **Video hoạt hình 48 giây** "Một ngày của Hà và bố" (`web/media/an-tam-cau-chuyen.mp4/.webm`), đặt đầu phần video. Nội dung theo giờ trong ngày:

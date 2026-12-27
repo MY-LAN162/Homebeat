@@ -1,3 +1,4 @@
+import { onDutyName } from '../../domain/duty';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { Banner, Btn, Card, H1, Screen, T } from '../../components/ui';
@@ -67,11 +68,17 @@ export default function ChildHome() {
     .filter((x): x is { med: typeof x.med; days: number; who: string } => x.days != null && x.days <= 5);
   const trial = data.billing ? entitlement(data.billing, now) : undefined;
   const me = [...data.caregivers].sort((a, b) => a.order - b.order)[0];
+  const onDuty = onDutyName(data, now);
 
   return (
     <Screen>
       <T size={14} color={colors.muted}>{me ? `Chào ${me.name} · ` : ''}{formatShortDate(now)}</T>
       <H1 size={26}>Bố mẹ hôm nay</H1>
+      {onDuty && (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Tuần này ${onDuty} trực. Xem lịch trực`} onPress={() => router.push('/child/duty')} hitSlop={6}>
+          <T size={15} weight="700" color={colors.green}>🗓 Tuần này {onDuty} trực ›</T>
+        </Pressable>
+      )}
 
       {!data.members.length && (
         <Card>

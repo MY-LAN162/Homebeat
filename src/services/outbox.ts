@@ -11,7 +11,7 @@ import type { FamilySync } from './sync';
 async function tryOnce(sync: FamilySync, item: OutboxItem, now: Date): Promise<boolean> {
   let tokens: string[];
   try {
-    tokens = item.to === 'children' ? await sync.childPushTokens(item.familyId) : await sync.parentPushTokens(item.familyId, item.to.memberId);
+    tokens = item.to === 'children' ? await sync.childPushTokens(item.familyId, item.duty) : await sync.parentPushTokens(item.familyId, item.to.memberId);
   } catch {
     return false;
   }
@@ -30,9 +30,9 @@ async function load(): Promise<OutboxItem[]> {
 let flushing: Promise<void> | undefined;
 
 /** Gửi ngay; không được thì cất vào hộp thư chờ. */
-export async function deliver(sync: FamilySync, familyId: string, to: OutboxItem['to'], msg: PushMessage): Promise<void> {
+export async function deliver(sync: FamilySync, familyId: string, to: OutboxItem['to'], msg: PushMessage, duty?: string): Promise<void> {
   const now = new Date();
-  const item: OutboxItem = { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`, familyId, to, msg, at: now.toISOString(), tries: 1 };
+  const item: OutboxItem = { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`, familyId, to, msg, at: now.toISOString(), tries: 1, ...(duty ? { duty } : {}) };
   if (await tryOnce(sync, item, now)) return;
   await flushing;
   const list = pruneOutbox([...(await load()), item], now);

@@ -1,4 +1,5 @@
 // Dữ liệu mẫu để thử app trên một máy. Không phải dữ liệu thật.
+import { mondayOf } from './duty';
 import type { AppData } from './types';
 import { DEFAULT_SETTINGS } from './types';
 import { addDays, atTime, dateKey } from './time';
@@ -78,6 +79,7 @@ export function demoData(now: Date): AppData {
         questions: ['Bố hay chóng mặt khi đứng dậy. Có phải do thuốc không?'],
       },
     ],
-    settings: DEFAULT_SETTINGS,
+    // Chia phiên trực: tuần này Hà trực, tuần sau anh Minh.
+    settings: { ...DEFAULT_SETTINGS, duty: { order: ['Hà', 'Anh Minh'], start: mondayOf(today) } },
   };
 }

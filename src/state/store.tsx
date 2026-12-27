@@ -1,6 +1,7 @@
 // Kho dữ liệu của app. Luôn lưu trên máy (AsyncStorage) để chạy được khi mất mạng.
 // Khi đã cấu hình Firebase (.env) và gia đình đã có mã trên máy chủ (familyId),
 // mọi thay đổi được gửi lên máy chủ và nhận về qua SyncEngine (src/services/syncEngine.ts).
+import { isDutyPush, onDutyName } from '../domain/duty';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
@@ -256,11 +257,13 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
     if (!ready || !sync || !familyId || !data.role) return;
     const role = data.role;
     const memberId = role === 'parent' ? data.currentMemberId : undefined;
+    // Máy con ghi kèm tên người dùng máy, để cảnh báo theo phiên trực tới đúng người.
+    const name = role === 'child' ? (data.myName ?? [...data.caregivers].sort((a, b) => a.order - b.order).find((c) => !c.sosOnly)?.name)?.trim() : undefined;
     getPushToken()
       .catch(() => undefined)
-      .then((pushToken) => sync.registerDevice(familyId, { role, memberId, pushToken }))
+      .then((pushToken) => sync.registerDevice(familyId, { role, memberId, pushToken, ...(name ? { name } : {}) }))
       .catch(() => undefined);
-  }, [ready, sync, familyId, data.role, data.currentMemberId, deviceTick]);
+  }, [ready, sync, familyId, data.role, data.currentMemberId, data.myName, data.caregivers, deviceTick]);
 
   // Máy bố mẹ: báo "còn sống" và tự báo cho con khi trễ thuốc / chưa điểm danh —
   // khi mở app, khi quay lại app, mỗi 15 phút khi đang mở, và chạy nền khi đóng app (nếu máy cho phép).
@@ -326,7 +329,8 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
     // Mất mạng thì giữ lại, gửi lại sau (services/outbox.ts).
     const alertChildren = (msg: PushMessage) => {
       if (!sync || !familyId || data.role !== 'parent') return;
-      deliver(sync, familyId, 'children', msg).catch(() => undefined);
+      // Cảnh báo "cần chú ý" chỉ gửi người trực tuần này (nếu gia đình có chia phiên); SOS luôn gửi cả nhà.
+      deliver(sync, familyId, 'children', msg, isDutyPush(msg) ? onDutyName(data, new Date()) : undefined).catch(() => undefined);
     };
     // Máy con báo cho máy bố mẹ (con đã thấy SOS, lời nhắn). Chạy ngầm.
     const alertParent = (memberId: string, msg: PushMessage) => {

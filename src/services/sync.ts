@@ -25,6 +25,8 @@ export interface DeviceInfo {
   /** Mã nhận thông báo đẩy (Expo push token). Máy con cần để nhận cảnh báo. */
   pushToken?: string;
   platform?: string;
+  /** Máy của con: tên người dùng máy (để gửi cảnh báo đúng người trực). */
+  name?: string;
 }
 
 /** Yêu cầu vào gia đình của một máy mới (máy bố mẹ), chờ người trong gia đình đồng ý. */
@@ -78,7 +80,8 @@ export interface FamilySync {
   /** Máy con đồng ý / từ chối. Đồng ý thì thêm máy đó vào gia đình và xóa mã đã dùng. */
   decideJoin(familyId: string, req: JoinRequest, approve: boolean): Promise<void>;
   /** Mã nhận thông báo đẩy của các máy con (để máy bố mẹ tự gửi cảnh báo, không cần máy chủ riêng). */
-  childPushTokens(familyId: string): Promise<string[]>;
+  /** Mã nhận thông báo của các máy con. Có `onDuty`: chỉ máy người trực (nếu máy đó có mã), không thì tất cả. */
+  childPushTokens(familyId: string, onDuty?: string): Promise<string[]>;
   /** Mã nhận thông báo đẩy của các máy bố mẹ của một người (để con báo "Con đã thấy", gửi lời nhắn). */
   parentPushTokens(familyId: string, memberId: string): Promise<string[]>;
   /** Danh sách máy trong gia đình. */

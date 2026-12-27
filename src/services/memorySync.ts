@@ -1,5 +1,6 @@
 // Máy chủ giả trong bộ nhớ, cùng giao diện FamilySync. Dùng cho kiểm thử
 // (mô phỏng hai máy: con và bố mẹ, dùng chung một "máy chủ").
+import { pickTokens } from '../domain/duty';
 import { createPairing, checkCode } from '../domain/pairing';
 import { COLLECTIONS, type CollectionName, type RemoteSnapshot, type SyncWrite } from '../domain/syncdiff';
 import { makeRefCode, type Billing, type ReferralUse } from '../domain/billing';
@@ -180,9 +181,9 @@ export class MemorySync implements FamilySync {
     f.owner = uid;
   }
 
-  async childPushTokens(familyId: string) {
+  async childPushTokens(familyId: string, onDuty?: string) {
     const f = this.server.family(familyId, this.uid);
-    return [...f.devices.values()].filter((d) => d.role === 'child' && d.pushToken).map((d) => d.pushToken!);
+    return pickTokens([...f.devices.values()].filter((d) => d.role === 'child'), onDuty);
   }
 
   async readEvents(familyId: string, sinceIso: string) {

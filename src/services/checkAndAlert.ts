@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Battery from 'expo-battery';
 import { Platform } from 'react-native';
 import { backgroundPushes, childMissedAlerts, childSignalAlerts, weeklySummary, eveningSummary, scheduleKey, scheduleNotice, SUMMARY_AT, withSchedule } from '../domain/background';
+import { isDutyPush, onDutyName } from '../domain/duty';
 import { mergeRemote } from '../domain/syncdiff';
 import { dateKey, minutesOfDay, toMinutes } from '../domain/time';
 import { toZone } from '../domain/tz';
@@ -59,9 +60,12 @@ export async function checkAndAlert(now = new Date()): Promise<void> {
     const r = backgroundPushes(fresh, now, sent);
     if (r.pushes.length) {
       const tokens = await sync.childPushTokens(data.familyId);
+      // Gia đình có chia phiên trực: trễ thuốc / chưa điểm danh chỉ gửi người trực tuần này.
+      const onDuty = onDutyName(fresh, now);
+      const dutyTokens = onDuty ? await sync.childPushTokens(data.familyId, onDuty) : tokens;
       // Gửi được ít nhất một máy mới ghi là đã báo; mất mạng thì lần sau thử lại.
       let delivered = 0;
-      for (const p of r.pushes) delivered += await sendPush(tokens, p);
+      for (const p of r.pushes) delivered += await sendPush(isDutyPush(p) ? dutyTokens : tokens, p);
       if (!delivered && tokens.length) return;
     }
     await AsyncStorage.setItem(BG_SENT_KEY, JSON.stringify(r.sent));

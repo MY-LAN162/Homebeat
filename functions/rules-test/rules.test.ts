@@ -277,6 +277,15 @@ test('nhịp còn sống có cờ tắt thông báo; cài đặt có giờ nhắ
   await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.lateMinutes': 1 }));
 });
 
+test('chia phiên trực: lưu lịch trực hợp lệ; máy con ghi kèm tên', async () => {
+  await assertSucceeds(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': { order: ['Hà', 'Minh'], start: '2026-12-28', swaps: { '2027-01-04': 'Minh' } } }));
+  await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': { order: ['Hà'], start: '28/12/2026' } }));
+  await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': { order: ['Hà'], start: '2026-12-28', x: 1 } }));
+  await assertSucceeds(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': deleteField() }));
+  await assertSucceeds(setDoc(doc(as('con'), 'families', FAM, 'devices', 'con'), { role: 'child', pushToken: 't', name: 'Hà' }));
+  await assertFails(setDoc(doc(as('con'), 'families', FAM, 'devices', 'con'), { role: 'child', name: 'x'.repeat(61) }));
+});
+
 test('gói cước và mã giới thiệu: không tự đổi ngày dùng thử, không ghi lượt giới thiệu giả', async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), 'families', 'f2'), { ownerUid: 'x', uids: ['x'] });

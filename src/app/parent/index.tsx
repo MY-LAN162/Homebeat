@@ -9,6 +9,7 @@ import { sizeLabel } from '../../domain/textSize';
 import { currentSlot, pillsText, slotsForDay, doseStreak } from '../../domain/schedule';
 import { call as dial } from '../../services/phone';
 import { lunarText } from '../../domain/lunar';
+import { onDutyName } from '../../domain/duty';
 import { dateKey, formatDuration, formatLongDate, formatShortDate, hm } from '../../domain/time';
 import { track } from '../../services/usage';
 import { useCurrentMember, useStore } from '../../state/store';
@@ -54,6 +55,9 @@ export default function ParentHome() {
     );
   }
   const call = m.call.toLowerCase();
+  // Gia đình có chia phiên trực: hiện người trực tuần này (có số điện thoại thì bấm để gọi).
+  const dutyName = onDutyName(data, now);
+  const dutyPerson = dutyName ? { name: dutyName, phone: data.caregivers.find((c) => c.name.trim() === dutyName)?.phone ?? '' } : undefined;
 
   const slots = slotsForDay(data.medications, data.doseLogs, m.id, now, now, data.settings.lateMinutes);
   const slot = currentSlot(slots);
@@ -142,6 +146,20 @@ export default function ParentHome() {
         hint="Giữ chặt nút đỏ 3 giây"
         onComplete={() => router.push('/parent/sos')}
       />
+
+      {dutyPerson && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Tuần này ${m.self.toLowerCase()} ${dutyPerson.name} lo cho ${call}${dutyPerson.phone ? '. Bấm để gọi' : ''}`}
+          disabled={!dutyPerson.phone}
+          onPress={() => dial(dutyPerson.phone)}
+          style={({ pressed }) => ({ backgroundColor: colors.white, borderRadius: 18, padding: 14, opacity: pressed ? 0.8 : 1 })}
+        >
+          <T size={18} color={colors.ink}>
+            Tuần này <T size={18} weight="700">{m.self.toLowerCase()} {dutyPerson.name}</T> lo cho {call}.{dutyPerson.phone ? ' 📞 Bấm để gọi' : ''}
+          </T>
+        </Pressable>
+      )}
 
       {!medUrgent && medCard}
 

@@ -5,6 +5,7 @@ import { confirm, notify } from '../../services/dialog';
 import { JoinRequests } from '../../components/JoinRequests';
 import { Btn, Card, Field, H1, Screen, T } from '../../components/ui';
 import { displayName } from '../../domain/address';
+import { onDutyName } from '../../domain/duty';
 import { formatCode } from '../../domain/pairing';
 import { validPhone } from '../../domain/phoneNumber';
 import { familyInviteText } from '../../domain/inviteText';
@@ -37,6 +38,7 @@ export default function ChildFamily() {
     upsertCaregiver({ ...b, order: a.order });
   };
   const caregivers = [...data.caregivers].sort((a, b) => a.order - b.order);
+  const onDuty = onDutyName(data, now);
   // Đã nối máy chủ với gia đình thật: ẩn các nút chỉ dùng để thử (đổi vai trò, nạp dữ liệu mẫu).
   const connected = syncEnabled && !!data.familyId && !data.demo;
   const childCode = data.childPairing && new Date(data.childPairing.expiresAt) > now ? data.childPairing : undefined;
@@ -77,6 +79,13 @@ export default function ChildFamily() {
       <Btn variant="ghost" label="+ Thêm bố, mẹ, ông, bà" onPress={() => router.push('/onboarding/invite')} />
 
       <T size={13} weight="700" color={colors.muted}>NHẬN CẢNH BÁO (THEO THỨ TỰ)</T>
+      <Btn
+        variant="secondary"
+        label={onDuty ? `🗓 Phiên trực: tuần này ${onDuty}` : '🗓 Chia phiên trực giữa anh chị em'}
+        height={50}
+        size={15}
+        onPress={() => router.push('/child/duty')}
+      />
       <Card style={{ gap: 10 }}>
         {caregivers.map((c, i) => (
           <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

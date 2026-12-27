@@ -19,6 +19,7 @@ import {
   type RemoteSnapshot,
   type SyncWrite,
 } from '../domain/syncdiff';
+import { pickTokens } from '../domain/duty';
 import { makeRefCode, type Billing, type ReferralUse } from '../domain/billing';
 import type { AlertSettings, AppData, Pairing, Role } from '../domain/types';
 import * as fb from './fbsdk';
@@ -215,9 +216,9 @@ export class FirebaseSync implements FamilySync {
     await fb.updateDoc(fb.doc(this.db, 'families', familyId), { ownerUid: uid });
   }
 
-  async childPushTokens(familyId: string): Promise<string[]> {
+  async childPushTokens(familyId: string, onDuty?: string): Promise<string[]> {
     const qs = await fb.getDocs(fb.query(fb.collection(this.db, 'families', familyId, 'devices'), fb.where('role', '==', 'child')));
-    return qs.docs.map((d) => d.get('pushToken') as string | undefined).filter((t): t is string => !!t);
+    return pickTokens(qs.docs.map((d) => ({ pushToken: d.get('pushToken') as string | undefined, name: d.get('name') as string | undefined })), onDuty);
   }
 
   async parentPushTokens(familyId: string, memberId: string): Promise<string[]> {

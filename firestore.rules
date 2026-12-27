@@ -91,9 +91,18 @@ service cloud.firestore {
         && (!('period' in b) || b.period in ['m', 'y'])
         && optStr(b, 'paidUntil', 40) && optStr(b, 'firstPaidAt', 40);
     }
+    // Phiên trực: tối đa 10 người, tên ngắn, đổi phiên tối đa 20 tuần.
+    function validDuty(d) {
+      return d is map && d.keys().hasOnly(['order', 'start', 'swaps'])
+        && d.order is list && d.order.size() <= 10
+        && d.start is string && d.start.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (!('swaps' in d) || (d.swaps is map && d.swaps.size() <= 20));
+    }
+
     function validSettings(s) {
       return s is map
-        && s.keys().hasOnly(['lateMinutes', 'stillHours', 'checkinBy', 'bpSys', 'bpDia', 'excludeSleep', 'sleepStart', 'sleepEnd', 'timeZone', 'autoSpeak', 'bpRemind'])
+        && s.keys().hasOnly(['lateMinutes', 'stillHours', 'checkinBy', 'bpSys', 'bpDia', 'excludeSleep', 'sleepStart', 'sleepEnd', 'timeZone', 'autoSpeak', 'bpRemind', 'duty'])
+        && (!('duty' in s) || validDuty(s.duty))
         && optNum(s, 'lateMinutes', 5, 240) && optNum(s, 'stillHours', 1, 48)
         && (!('checkinBy' in s) || hhmm(s.checkinBy)) && optNum(s, 'bpSys', 80, 250) && optNum(s, 'bpDia', 40, 150)
         && optBool(s, 'excludeSleep') && (!('sleepStart' in s) || hhmm(s.sleepStart)) && (!('sleepEnd' in s) || hhmm(s.sleepEnd))
@@ -208,8 +217,8 @@ service cloud.firestore {
         allow read: if isMember(familyId);
         allow delete: if isMember(familyId) && (uid == request.auth.uid || isOwner(familyId));
         allow create, update: if isMember(familyId) && uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['role', 'memberId', 'pushToken', 'platform', 'updatedAt', 'joinedAt'])
-          && optStr(request.resource.data, 'pushToken', 300) && optStr(request.resource.data, 'memberId', 80)
+          && request.resource.data.keys().hasOnly(['role', 'memberId', 'pushToken', 'platform', 'updatedAt', 'joinedAt', 'name'])
+          && optStr(request.resource.data, 'pushToken', 300) && optStr(request.resource.data, 'name', 60) && optStr(request.resource.data, 'memberId', 80)
           && optStr(request.resource.data, 'platform', 20)
           && (!('role' in request.resource.data) || (request.resource.data.role in ['child', 'parent']
               && (isOwner(familyId) || request.resource.data.role == approvedRole(familyId))));

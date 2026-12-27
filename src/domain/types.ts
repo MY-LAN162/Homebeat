@@ -1,4 +1,5 @@
 import type { Billing, ReferralUse } from './billing';
+import type { DutyPlan } from './duty';
 // Kiểu dữ liệu chính của An Tâm (Homebeat).
 
 export type Role = 'child' | 'parent';
@@ -180,6 +181,8 @@ export interface AlertSettings {
   autoSpeak?: boolean;
   /** Nhắc bố mẹ đo huyết áp mỗi ngày lúc này ("HH:MM"). Trống = không nhắc. */
   bpRemind?: string;
+  /** Chia phiên trực giữa anh chị em (xem duty.ts). Trống = cảnh báo gửi cả nhà. */
+  duty?: DutyPlan;
 }
 
 export interface Pairing {

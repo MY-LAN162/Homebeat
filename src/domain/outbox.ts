@@ -8,6 +8,8 @@ export interface OutboxItem {
   /** Gửi cho các máy con, hoặc cho máy của một bố/mẹ. */
   to: 'children' | { memberId: string };
   msg: PushMessage;
+  /** Gửi riêng người trực tuần này (tên), xem duty.ts. */
+  duty?: string;
   /** Lúc việc xảy ra (ISO). */
   at: string;
   tries: number;

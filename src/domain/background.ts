@@ -2,6 +2,7 @@
 // tìm cảnh báo cần báo cho con mà chưa báo. Hàm thuần, không gọi máy chủ.
 import { displayName } from './address';
 import { memberAlerts, type AlertKind } from './alerts';
+import { onDutyName } from './duty';
 import { adherence, isPlainDaily, slotsForDay } from './schedule';
 import { mergeHeartbeats } from './syncdiff';
 import type { PushMessage } from './pushRules';
@@ -53,6 +54,11 @@ export function childMissedAlerts(data: AppData, now: Date, sent: string[]): { a
   const today = dateKey(toZone(now, data.settings.timeZone));
   const keep = sent.filter((k) => !k.startsWith('backup|') || k.startsWith(`backup|${today}|`));
   const earlier = new Date(now.getTime() - CHILD_BACKUP_MINUTES * 60_000);
+  // Có chia phiên trực mà máy này không phải người trực: người trực đã được báo từ trước,
+  // đến giờ vẫn chưa xong thì báo cả anh chị em.
+  const onDuty = onDutyName(data, now);
+  const me = (data.myName ?? [...data.caregivers].sort((a, b) => a.order - b.order).find((c) => !c.sosOnly)?.name)?.trim();
+  const offDuty = !!onDuty && onDuty !== me;
   const alerts: LocalAlert[] = [];
   for (const m of data.members) {
     const before = new Set(memberAlerts(data, m, earlier).filter((a) => BACKGROUND_KINDS.includes(a.kind)).map((a) => `${a.kind}|${a.title}`));
@@ -67,7 +73,9 @@ export function childMissedAlerts(data: AppData, now: Date, sent: string[]): { a
       keep.push(key);
       alerts.push({
         title: a.title,
-        body: `Máy của ${m.call.toLowerCase()} có thể chưa báo được (tắt app, mất mạng). Nên gọi hỏi thăm ${m.call.toLowerCase()}.`,
+        body: offDuty
+          ? `Tuần này ${onDuty} trực, đã báo từ hơn ${CHILD_BACKUP_MINUTES} phút trước mà vẫn chưa xong. Nên gọi hỏi thăm ${m.call.toLowerCase()} hoặc gọi ${onDuty}.`
+          : `Máy của ${m.call.toLowerCase()} có thể chưa báo được (tắt app, mất mạng). Nên gọi hỏi thăm ${m.call.toLowerCase()}.`,
         data: { kind: a.kind, memberId: m.id },
       });
     }
