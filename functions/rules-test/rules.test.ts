@@ -277,6 +277,14 @@ test('nhịp còn sống có cờ tắt thông báo; cài đặt có giờ nhắ
   await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.lateMinutes': 1 }));
 });
 
+test('số huyết áp lấy từ máy đo: có nguồn, tên máy, nhịp tim không bắt buộc', async () => {
+  const ref = doc(as('bo'), 'families', FAM, 'bpReadings', 'bo_2026-12-27T01:00:00.000Z');
+  await assertSucceeds(setDoc(ref, { memberId: 'bo', at: '2026-12-27T01:00:00.000Z', sys: 132, dia: 85, src: 'device', dev: 'Omron HEM-7156T' }));
+  await assertFails(setDoc(ref, { memberId: 'bo', at: '2026-12-27T01:00:00.000Z', sys: 132, dia: 85, src: 'gia-mao' }));
+  await assertFails(setDoc(ref, { memberId: 'bo', at: '2026-12-27T01:00:00.000Z', sys: 132, dia: 85, dev: 'x'.repeat(41) }));
+  await assertFails(setDoc(ref, { memberId: 'bo', at: '2026-12-27T01:00:00.000Z', sys: 132, dia: 85, pulse: 400 }));
+});
+
 test('chia phiên trực: lưu lịch trực hợp lệ; máy con ghi kèm tên', async () => {
   await assertSucceeds(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': { order: ['Hà', 'Minh'], start: '2026-12-28', swaps: { '2027-01-04': 'Minh' } } }));
   await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.duty': { order: ['Hà'], start: '28/12/2026' } }));

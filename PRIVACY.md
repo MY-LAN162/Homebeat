@@ -1,6 +1,6 @@
 # Chính sách quyền riêng tư — An Tâm
 
-Phiên bản 4, cập nhật 25/12/2026. **Bản nháp — cần luật sư xem lại trước khi phát hành** (thông tin sức khỏe là dữ liệu cá nhân nhạy cảm theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân).
+Phiên bản 5, cập nhật 27/12/2026. **Bản nháp — cần luật sư xem lại trước khi phát hành** (thông tin sức khỏe là dữ liệu cá nhân nhạy cảm theo pháp luật Việt Nam về bảo vệ dữ liệu cá nhân).
 
 ## Tóm tắt
 
@@ -18,6 +18,7 @@ Phiên bản 4, cập nhật 25/12/2026. **Bản nháp — cần luật sư xem 
 - Hồ sơ sức khỏe nếu bạn điền: năm sinh, bệnh nền, dị ứng, nhóm máu, số thẻ bảo hiểm y tế, nơi khám quen, địa chỉ nhà. Hồ sơ chỉ lưu trên máy của con cho tới khi chính bố/mẹ bấm "Đồng ý" trên máy của mình.
 - Ảnh viên thuốc do con chụp (thu nhỏ, lưu cùng thông tin thuốc để máy bố mẹ hiện khi đến giờ uống).
 - Ảnh đơn thuốc: máy đọc chữ ngay trên điện thoại (Google ML Kit / Apple Vision), ảnh không được gửi lên máy chủ và không được lưu lại; chỉ lưu tên thuốc, giờ uống sau khi bạn kiểm tra.
+- Số đo từ máy đo huyết áp / đồng hồ, chỉ khi bố mẹ tự bấm "Nối máy đo" trên máy của mình: An Tâm đọc huyết áp và nhịp tim trong Health Connect (Android) của 7 ngày gần nhất, kèm tên máy đo. Không đọc dữ liệu sức khỏe nào khác, không ghi gì vào Health Connect. Gỡ quyền bất cứ lúc nào trong Health Connect.
 - Vị trí của bố mẹ, chỉ khi bố mẹ bấm SOS.
 - Lời nhắn con gửi bố mẹ (bằng chữ hoặc giọng nói tối đa 30 giây), câu trả lời bố mẹ bấm gửi lại, lúc bố mẹ bấm "Đã xem", và tên người con bấm "Đã thấy" khi bố mẹ bấm SOS. Lời nhắn chỉ người trong gia đình nghe / xem được.
 - Lịch khám, câu hỏi cho bác sĩ. Lời bác sĩ đã ghi chỉ giữ trên máy ghi, trừ khi bạn bấm chia sẻ với cả nhà.
@@ -45,6 +46,7 @@ Phiên bản 4, cập nhật 25/12/2026. **Bản nháp — cần luật sư xem 
 - Google Firebase: lưu trữ và đồng bộ dữ liệu.
 - Expo (và Apple / Google): chuyển thông báo đẩy tới máy con; nội dung thông báo (vd "Bố chưa uống thuốc 12:00") đi qua các dịch vụ này.
 - Ghi lời bác sĩ thành chữ: dùng dịch vụ nhận giọng nói có sẵn của máy (Google trên Android, Apple trên iPhone; trên trình duyệt Chrome là Google). Âm thanh có thể được gửi tới máy chủ của họ để chuyển thành chữ; An Tâm không lưu âm thanh.
+- Health Connect (Google, trên Android): nơi app máy đo ghi số đo. An Tâm chỉ đọc huyết áp và nhịp tim khi bố mẹ cho phép; số đo đọc được dùng như số bố mẹ tự nhập (gửi các con, báo khi cao, đưa vào bảng 30 ngày), không dùng cho quảng cáo, không bán, không chuyển cho ai ngoài gia đình.
 - Link vị trí SOS mở bằng Google Maps.
 
 ## 5. Lưu bao lâu

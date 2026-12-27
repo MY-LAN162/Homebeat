@@ -1,5 +1,6 @@
 import { whenReady } from '../../components/WhenReady';
 
+import { router } from 'expo-router';
 import { goBack } from '../../services/nav';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -69,6 +70,12 @@ function ParentBp() {
           addBp(m.id, sys, dia, pulse);
           goBack('/parent');
         }}
+      />
+      <Btn
+        variant="ghost"
+        size={17}
+        label={data.healthLink?.on ? '✓ Đã nối máy đo: số đo tự vào' : 'Máy đo có Bluetooth? Nối để số tự vào'}
+        onPress={() => router.push('/parent/health-link')}
       />
     </Screen>
   );

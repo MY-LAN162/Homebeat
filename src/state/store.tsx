@@ -1,6 +1,8 @@
 // Kho dữ liệu của app. Luôn lưu trên máy (AsyncStorage) để chạy được khi mất mạng.
 // Khi đã cấu hình Firebase (.env) và gia đình đã có mã trên máy chủ (familyId),
 // mọi thay đổi được gửi lên máy chủ và nhận về qua SyncEngine (src/services/syncEngine.ts).
+import { DEVICE_LOOKBACK_DAYS, latestAlertable, newDeviceReadings } from '../domain/deviceBp';
+import { readDeviceData } from '../services/health';
 import { isDutyPush, onDutyName } from '../domain/duty';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -39,6 +41,8 @@ import { SyncEngine } from '../services/syncEngine';
 const KEY = DATA_KEY;
 /** Máy bố mẹ báo "còn sống" mỗi 15 phút khi đang mở app. */
 const HEARTBEAT_MS = 15 * 60_000;
+/** Tên gói app trên Android (bỏ qua số đo do chính app ghi, nếu có). */
+const APP_PACKAGE = 'co.keendigital.homebeat';
 
 /** Mốc cho gia đình mới tạo: chưa có gì trên máy chủ, cài đặt cảnh báo luôn được gửi lên. */
 const freshBase = (): SharedData => emptyShared({} as AppData['settings']);
@@ -122,6 +126,10 @@ interface Store {
   markGuideSeen: () => void;
   setTextScale: (k: number) => void;
   setEveningSummary: (on: boolean) => void;
+  /** Máy bố mẹ: lấy số huyết áp mới từ máy đo (Health Connect). Trả về số lần đo mới lấy được. */
+  syncHealth: () => Promise<number>;
+  /** Máy bố mẹ: bật / tắt tự lấy số từ máy đo. */
+  setHealthLink: (on: boolean) => void;
   setAppLock: (on: boolean) => void;
   loadDemo: () => void;
   reset: () => void;
@@ -597,6 +605,26 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
       setAppLock: (on) => update((d) => ({ ...d, appLock: on })),
       setTextScale: (k) => update((d) => ({ ...d, textScale: k })),
       setEveningSummary: (on) => update((d) => ({ ...d, eveningSummary: on })),
+      syncHealth: async () => {
+        const mid = data.role === 'parent' ? data.currentMemberId : undefined;
+        if (!mid || data.demo) return 0;
+        const since = new Date(Date.now() - DEVICE_LOOKBACK_DAYS * 86_400_000).toISOString();
+        const { bps, hrs } = await readDeviceData(since);
+        const at = new Date();
+        const add = newDeviceReadings(data.bpReadings, mid, bps, hrs, at, APP_PACKAGE);
+        update((d) => ({
+          ...d,
+          bpReadings: [...d.bpReadings, ...newDeviceReadings(d.bpReadings, mid, bps, hrs, at, APP_PACKAGE)],
+          healthLink: { on: true, last: at.toISOString() },
+        }));
+        // Số mới đo (trong 2 giờ) mà cao: báo các con như khi bố mẹ tự nhập.
+        const last = latestAlertable(add, at);
+        const m = data.members.find((x) => x.id === mid);
+        const msg = last && m && bpPush(m, last.sys, last.dia, data.settings);
+        if (msg) alertChildren(msg);
+        return add.length;
+      },
+      setHealthLink: (on) => update((d) => ({ ...d, healthLink: on ? { ...d.healthLink, on: true } : undefined })),
       markGuideSeen: () => update((d) => ({ ...d, guideSeen: true })),
       dismissAlert: (key) => update((d) => ({ ...d, dismissed: [...(d.dismissed ?? []).slice(-50), key] })),
       loadDemo: () =>
@@ -604,6 +632,24 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
       reset: () => resetLocal(),
     };
   }, [data, now, ready, update, sync, syncError, joinRequests, familyId]);
+
+  // Máy bố mẹ đã nối máy đo: lấy số mới khi mở app, khi quay lại app và 15 phút một lần khi đang mở.
+  const storeRef = useRef(store);
+  useEffect(() => {
+    storeRef.current = store;
+  }, [store]);
+  const healthOn = ready && data.role === 'parent' && !!data.currentMemberId && !!data.healthLink?.on && !data.demo;
+  useEffect(() => {
+    if (!healthOn) return;
+    const pull = () => storeRef.current.syncHealth().catch(() => 0);
+    pull();
+    const t = setInterval(pull, HEARTBEAT_MS);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && pull());
+    return () => {
+      clearInterval(t);
+      sub.remove();
+    };
+  }, [healthOn]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

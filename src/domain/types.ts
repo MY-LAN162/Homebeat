@@ -108,7 +108,12 @@ export interface BpReading {
   at: string;
   sys: number;
   dia: number;
-  pulse: number;
+  /** Nhịp tim. Số lấy từ máy đo có thể không kèm nhịp tim. */
+  pulse?: number;
+  /** 'device': lấy tự động từ máy đo / đồng hồ (Health Connect). Trống = bố mẹ tự nhập. */
+  src?: 'device';
+  /** Tên máy đo hoặc app đã ghi số (vd "Omron HEM-7156T"). */
+  dev?: string;
 }
 
 export interface SosEvent {
@@ -235,6 +240,8 @@ export interface AppData {
   deleted?: string[];
   /** Gói cước của gia đình (bản trên máy; bản gốc ở families/{id}/meta/billing). */
   billing?: Billing;
+  /** Máy bố mẹ: tự lấy số huyết áp từ máy đo qua Health Connect (chỉ trên máy này). */
+  healthLink?: { on: boolean; last?: string };
   /** Các gia đình mình đã giới thiệu đã bắt đầu trả phí (để tính phần giảm 5%). */
   refUses?: ReferralUse[];
 }

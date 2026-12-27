@@ -123,7 +123,7 @@ export default function DoctorReportScreen() {
               <View key={x.at} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, paddingTop: 6 }}>
                 <T size={14} color={colors.muted} style={{ width: 60 }}>{dm(x.at)}</T>
                 <T size={14} weight="700" color={x.high ? colors.amberDark : colors.ink} style={{ flex: 1 }}>{x.sys}/{x.dia}</T>
-                <T size={14} color={colors.muted}>mạch {x.pulse}</T>
+                <T size={14} color={colors.muted}>{x.pulse != null ? `mạch ${x.pulse}` : ''}{x.dev ? `${x.pulse != null ? ' · ' : ''}máy đo` : ''}</T>
               </View>
             ))}
           </>

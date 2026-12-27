@@ -1,3 +1,4 @@
+import { bpSourceText } from '../../../domain/deviceBp';
 import { router, useLocalSearchParams } from 'expo-router';
 import { goBack } from '../../../services/nav';
 import { View } from 'react-native';
@@ -29,7 +30,7 @@ export default function MemberDetail() {
     items.push({ time: hm(new Date(c.at)), text: `Điểm danh · ${MOOD[c.mood]}${c.symptoms.length ? ` · ${c.symptoms.join(', ')}` : ''}`, tone: c.mood === 'good' ? 'done' : 'warn' });
   }
   for (const r of data.bpReadings.filter((x) => x.memberId === m.id && isToday(x.at))) {
-    items.push({ time: hm(new Date(r.at)), text: `Huyết áp ${r.sys}/${r.dia} · nhịp tim ${r.pulse}`, tone: isBpHigh(r.sys, r.dia, data.settings) ? 'warn' : 'done' });
+    items.push({ time: hm(new Date(r.at)), text: [`Huyết áp ${r.sys}/${r.dia}`, r.pulse != null ? `nhịp tim ${r.pulse}` : '', bpSourceText(r)].filter(Boolean).join(' · '), tone: isBpHigh(r.sys, r.dia, data.settings) ? 'warn' : 'done' });
   }
   for (const s of slotsForDay(data.medications, data.doseLogs, m.id, now, now, data.settings.lateMinutes)) {
     const text = {

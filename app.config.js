@@ -15,7 +15,8 @@ module.exports = ({ config }) => {
     plugins.push('@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/app-check');
   }
   // React Native Firebase trên iPhone cần thư viện dạng "static framework".
-  plugins.push(['expo-build-properties', { ios: { useFrameworks: 'static' } }]);
+  // Health Connect (nối máy đo huyết áp) cần Android 8 trở lên (API 26).
+  plugins.push(['expo-build-properties', { ios: { useFrameworks: 'static' }, android: { minSdkVersion: 26 } }]);
   return {
     ...config,
     plugins,

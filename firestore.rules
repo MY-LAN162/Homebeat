@@ -68,9 +68,10 @@ service cloud.firestore {
           && d.keys().hasOnly(['memberId', 'at', 'mood', 'symptoms'])
           && str(d.memberId, 80) && str(d.at, 40) && d.mood in ['good', 'tired', 'unwell'] && list(d.symptoms, 12))
         || (coll == 'bpReadings'
-          && d.keys().hasOnly(['memberId', 'at', 'sys', 'dia', 'pulse'])
+          && d.keys().hasOnly(['memberId', 'at', 'sys', 'dia', 'pulse', 'src', 'dev'])
           && str(d.memberId, 80) && str(d.at, 40)
-          && num(d.sys, 40, 300) && num(d.dia, 20, 200) && num(d.pulse, 20, 250))
+          && num(d.sys, 40, 300) && num(d.dia, 20, 200) && optNum(d, 'pulse', 20, 250)
+          && (!('src' in d) || d.src == 'device') && optStr(d, 'dev', 40))
         || (coll == 'sosEvents'
           && d.keys().hasOnly(['id', 'memberId', 'at', 'cancelled', 'lat', 'lng', 'ackBy', 'ackAt'])
           && d.id == id && str(d.memberId, 80) && str(d.at, 40) && d.cancelled is bool

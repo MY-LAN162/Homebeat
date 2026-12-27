@@ -12,7 +12,7 @@ export interface DoctorReport {
   from: Date;
   to: Date;
   bp: {
-    readings: { at: string; sys: number; dia: number; pulse: number; high: boolean }[];
+    readings: { at: string; sys: number; dia: number; pulse?: number; high: boolean; dev?: string }[];
     avgSys?: number;
     avgDia?: number;
     maxSys?: number;
@@ -59,7 +59,7 @@ export function doctorReport(data: AppData, memberId: string, now: Date, days = 
   const readings = data.bpReadings
     .filter((r) => r.memberId === memberId && r.at >= since)
     .sort((a, b) => a.at.localeCompare(b.at))
-    .map((r) => ({ at: r.at, sys: r.sys, dia: r.dia, pulse: r.pulse, high: isBpHigh(r.sys, r.dia, data.settings) }));
+    .map((r) => ({ at: r.at, sys: r.sys, dia: r.dia, pulse: r.pulse, high: isBpHigh(r.sys, r.dia, data.settings), ...(r.src === 'device' ? { dev: r.dev ?? 'máy đo' } : {}) }));
   const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : undefined);
   const max = (xs: number[]) => (xs.length ? Math.max(...xs) : undefined);
 
@@ -109,7 +109,7 @@ export function reportText(member: Member, r: DoctorReport): string {
   if (r.bp.readings.length) {
     L.push(`• ${r.bp.readings.length} lần đo, trung bình ${r.bp.avgSys}/${r.bp.avgDia}, cao nhất ${r.bp.maxSys}/${r.bp.maxDia}`);
     L.push(`• ${r.bp.highCount} lần từ mức cảnh báo trở lên`);
-    for (const x of r.bp.readings.slice(-10)) L.push(`  ${dm(new Date(x.at))}: ${x.sys}/${x.dia}, mạch ${x.pulse}${x.high ? ' (cao)' : ''}`);
+    for (const x of r.bp.readings.slice(-10)) L.push(`  ${dm(new Date(x.at))}: ${x.sys}/${x.dia}${x.pulse != null ? `, mạch ${x.pulse}` : ''}${x.high ? ' (cao)' : ''}${x.dev ? ` [${x.dev}]` : ''}`);
   } else L.push('• Chưa đo lần nào');
   L.push('', 'UỐNG THUỐC');
   if (r.adherence.scheduled) {

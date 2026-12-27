@@ -32,7 +32,9 @@
         "SCHEDULE_EXACT_ALARM",
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
-        "ACCESS_NOTIFICATION_POLICY"
+        "ACCESS_NOTIFICATION_POLICY",
+        "android.permission.health.READ_BLOOD_PRESSURE",
+        "android.permission.health.READ_HEART_RATE"
       ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
@@ -92,7 +94,8 @@
         {
           "microphonePermission": "An Tâm dùng micro để ghi lời bác sĩ dặn và lời nhắn bằng giọng nói cho bố mẹ."
         }
-      ]
+      ],
+      "react-native-health-connect"
     ],
     "scheme": "homebeat",
     "runtimeVersion": {
