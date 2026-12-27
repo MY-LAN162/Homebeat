@@ -201,6 +201,40 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
 - Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
 - Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
 
+## Nối máy đo huyết áp và đồng hồ qua Health Connect (27/12/2026)
+
+Bố mẹ đo bằng máy như mọi ngày, số đo tự vào An Tâm. Bố mẹ không phải bấm số.
+- **Cách hoạt động:** app của máy đo (Omron Connect, Samsung Health, Mi Fitness, Huawei Health, Withings…) ghi số vào **Health Connect** của Android. An Tâm chỉ **đọc** huyết áp và nhịp tim, không đọc gì khác và không ghi gì vào Health Connect.
+- **Bật trên máy bố mẹ:**
+  - đường dẫn: màn hình Ghi huyết áp → "Máy đo có Bluetooth? Nối để số tự vào";
+  - các bước: cài Health Connect nếu máy chưa có → bấm "Nối máy đo" → chọn "Cho phép".
+- **Lấy số khi nào:** khi mở app, khi quay lại app, và 15 phút một lần khi đang mở. Mỗi lần lấy số của 7 ngày gần nhất.
+- **Xử lý số đo:**
+  - bỏ số đã có, kể cả số bố mẹ tự nhập cùng lần đo (cùng số, cách nhau không quá 10 phút);
+  - bỏ số sai;
+  - ghép nhịp tim đo trong vòng 3 phút;
+  - ghi tên máy đo.
+- **Số đo từ máy dùng như số tự nhập:** gửi các con, báo khi cao (chỉ số đo trong 2 giờ gần đây, để số cũ không báo dồn), đưa vào bảng 30 ngày. Máy con hiện "đo bằng máy Omron…".
+- **Thay đổi kỹ thuật:**
+  - thư viện `react-native-health-connect` 5.2.0 (bản 6 cần React Native 0.89, app đang dùng 0.86);
+  - quyền `health.READ_BLOOD_PRESSURE`, `health.READ_HEART_RATE`;
+  - Android tối thiểu 8.0 (API 26), trước đây là 24;
+  - Firestore rules nhận thêm trường `src` và `dev`, nhịp tim không còn bắt buộc;
+  - chính sách quyền riêng tư bản 5 có thêm phần Health Connect, nên người dùng sẽ được hỏi đồng ý lại.
+- **Kiểm tra:**
+  - typecheck và lint sạch;
+  - 151 kiểm thử app, thêm 6 bài cho số đo từ máy;
+  - `test:rules` 33/33;
+  - `npm run e2e` 56/56;
+  - tạo thử phần Android (`expo prebuild`): đủ quyền, có màn hình chính sách của Health Connect, minSdk 26;
+  - build APK trên EAS: xem kết quả bên dưới.
+- **Chưa làm / chưa kiểm tra được:**
+  - **Thử với máy đo thật:** cần điện thoại Android và một máy đo có app ghi vào Health Connect.
+  - **iPhone (Apple Health):** chưa làm, vì app chưa có bản iPhone. Thư viện HealthKit cần thêm module gốc.
+  - **Lấy số khi app đóng hẳn:** cần thêm quyền đọc nền của Health Connect. Hiện chỉ lấy khi bố mẹ mở app.
+  - **Đồng hồ báo té ngã:** Health Connect không có dữ liệu này, nên không làm được qua đường này.
+  - **Trước khi lên Google Play:** phải khai báo quyền Health Connect trong Play Console (Google duyệt tới 7 ngày, cộng 5–7 ngày làm việc để có hiệu lực). Khi người dùng bấm "chính sách" trong Health Connect, nên mở thẳng màn hình chính sách của app (hiện mở trang chủ app).
+
 ## Chia phiên trực giữa anh chị em (27/12/2026)
 
 Mỗi tuần một người con nhận cảnh báo "cần chú ý" trước, để cả nhà không bị báo dồn dập cùng lúc.
