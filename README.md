@@ -201,6 +201,12 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
 - Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
 - Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
 
+## Nhạc nền cho video kể chuyện (02/01/2027)
+
+- Nhạc tự soạn bằng máy (`python3 scripts/make-music.py` → `web/media/an-tam-nhac.wav`), không dùng nhạc của ai, không vướng bản quyền. Nhịp 80, khớp từng cảnh: sáng và trưa ấm áp, chiều khó thở chùng xuống, tối yên lại, kết bằng hợp âm trưởng.
+- Đã ghép vào cả bản ngang và bản dọc (MP4 AAC 96 kbps, WebM Opus 64 kbps). `scripts/make-story.mjs` tự ghép nhạc nếu có file nhạc.
+- Video kể chuyện trên trang web bỏ chế độ tắt tiếng sẵn. Người xem bấm phát là nghe nhạc.
+
 ## Nối máy đo huyết áp và đồng hồ qua Health Connect (27/12/2026)
 
 Bố mẹ đo bằng máy như mọi ngày, số đo tự vào An Tâm. Bố mẹ không phải bấm số.

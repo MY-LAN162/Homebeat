@@ -34,6 +34,12 @@ const base = path.join(OUT, DOC ? 'an-tam-cau-chuyen-doc' : 'an-tam-cau-chuyen')
 // Cắt phần chờ tải ở đầu, giữ ~48 giây.
 const ss = Math.max(0, (fs.statSync(webm).size && 0) + 0.6);
 execSync(`ffmpeg -y -loglevel error -ss ${ss} -i "${webm}" -t 47.6 -vf "${DOC ? 'scale=1080:1920:flags=lanczos,' : ''}fps=30" -c:v libx264 -pix_fmt yuv420p -crf 23 -preset slow -movflags +faststart -an "${base}.mp4"`);
-execSync(`ffmpeg -y -loglevel error -i "${base}.mp4" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -an "${base}.webm"`);
+// Có nhạc nền (scripts/make-music.py) thì ghép vào.
+const music = path.join(OUT, 'an-tam-nhac.wav');
+if (fs.existsSync(music)) {
+  execSync(`ffmpeg -y -loglevel error -i "${base}.mp4" -i "${music}" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 96k -shortest "${base}.tmp.mp4"`);
+  fs.renameSync(`${base}.tmp.mp4`, `${base}.mp4`);
+}
+execSync(`ffmpeg -y -loglevel error -i "${base}.mp4" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 -c:a libopus -b:a 64k "${base}.webm"`);
 execSync(`ffmpeg -y -loglevel error -ss 9.8 -i "${base}.mp4" -frames:v 1 -q:v 3 "${base}-poster.jpg"`);
 console.log('video', `${base}.mp4`, Math.round(fs.statSync(`${base}.mp4`).size / 1024), 'KB', 'lead', lead.toFixed(2));
