@@ -20,6 +20,7 @@ import {
   type SyncWrite,
 } from '../domain/syncdiff';
 import { pickTokens } from '../domain/duty';
+import type { Feedback } from '../domain/support';
 import { makeRefCode, type Billing, type ReferralUse } from '../domain/billing';
 import type { AlertSettings, AppData, Pairing, Role } from '../domain/types';
 import * as fb from './fbsdk';
@@ -173,7 +174,7 @@ export class FirebaseSync implements FamilySync {
     await this.signIn();
     const fam = fb.doc(this.db, 'families', familyId);
     const refs = [];
-    for (const coll of [...COLLECTIONS, 'heartbeats', 'joinRequests', 'devices']) {
+    for (const coll of [...COLLECTIONS, 'heartbeats', 'joinRequests', 'devices', 'feedback']) {
       const qs = await fb.getDocs(fb.collection(fam, coll));
       refs.push(...qs.docs.map((d) => d.ref));
     }
@@ -377,6 +378,11 @@ export class FirebaseSync implements FamilySync {
   async recordReferralPaid(referrerCode: string, myCode: string, paidAt: string): Promise<void> {
     await this.signIn();
     await fb.setDoc(fb.doc(this.db, 'referralCodes', referrerCode, 'uses', myCode), { code: myCode, paidAt });
+  }
+
+  async sendFeedback(familyId: string, f: Feedback): Promise<void> {
+    const uid = await this.signIn();
+    await fb.setDoc(fb.doc(this.db, 'families', familyId, 'feedback', `${uid}_${Date.now()}`), { ...f, uid });
   }
 
   async registerDevice(familyId: string, info: DeviceInfo): Promise<void> {

@@ -201,6 +201,31 @@ Lan góp ý: trang không thu hút, không có thông điệp nổi bật, khôn
 - Không dùng ảnh người hay lời khen bịa. Ảnh gia đình thật và nhận xét của khách thật cần Lan cung cấp, kèm sự đồng ý của họ.
 - Bản build tới sẽ chặn quyền `SYSTEM_ALERT_WINDOW` (hiện trên ứng dụng khác): thư viện tự thêm vào, app không dùng, Google Play hay hỏi.
 
+## Hỗ trợ, góp ý, câu hỏi thường gặp trong app (02/01/2027)
+
+- **Màn hình `/help`**, dùng chung cho máy con và máy bố mẹ:
+  - máy con mở từ Gia đình › "Hỗ trợ và góp ý" hoặc Cài đặt;
+  - máy bố mẹ mở từ trang chủ › "Cần giúp? Hỏi đáp và góp ý";
+  - máy bố mẹ có chữ to hơn và nút đọc to cho từng câu trả lời.
+- **Gọi / Zalo hỗ trợ:**
+  - điền số vào `SUPPORT_PHONE` và `SUPPORT_ZALO` trong `src/domain/support.ts`;
+  - để trống thì app ẩn các nút này và hiện câu "số hỗ trợ sẽ có ở đây";
+  - **hiện đang để trống, chờ Lan cho số**.
+- **Góp ý:**
+  - Nội dung lưu ở `families/{id}/feedback`, gồm nội dung góp ý, vai trò máy, phiên bản app và hệ điều hành. Không gửi kèm số đo hay thuốc.
+  - Người trong gia đình gửi được, không sửa được sau khi gửi. Chỉ chủ gia đình đọc được. Nhóm An Tâm đọc trong Firebase console.
+  - Góp ý bị xóa khi gia đình xóa dữ liệu.
+  - Máy chưa nối máy chủ thì báo "chưa gửi được".
+  - Chính sách quyền riêng tư (bản 5, chưa phát hành) có thêm mục góp ý.
+- **Câu hỏi thường gặp:** 10 câu, lọc theo máy con hoặc máy bố mẹ, nội dung đã đối chiếu với app.
+- **Kiểm tra:**
+  - typecheck và lint sạch;
+  - 155 kiểm thử app, thêm 4 bài;
+  - `test:rules` 34/34, thêm bài cho góp ý;
+  - `npm run e2e` 56/56;
+  - đã chụp màn hình máy con và máy bố mẹ.
+- **Chưa kiểm tra:** gửi góp ý lên Firebase thật (chưa có dự án Firebase).
+
 ## Nhạc nền cho video kể chuyện (02/01/2027)
 
 - Nhạc tự soạn bằng máy (`python3 scripts/make-music.py` → `web/media/an-tam-nhac.wav`), không dùng nhạc của ai, không vướng bản quyền. Nhịp 80, khớp từng cảnh: sáng và trưa ấm áp, chiều khó thở chùng xuống, tối yên lại, kết bằng hợp âm trưởng.

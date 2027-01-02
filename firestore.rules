@@ -202,6 +202,16 @@ service cloud.firestore {
         allow create, update: if isMember(familyId) && validDoc(coll, docId, request.resource.data)
           && (isChildDevice(familyId) || (approvedRole(familyId) == 'parent' && parentMayWrite(familyId, coll, docId)));
       }
+      // Góp ý gửi An Tâm: người trong gia đình gửi; chỉ chủ gia đình đọc / xóa (xóa khi xóa gia đình).
+      // Nhóm An Tâm đọc trong Firebase console. Không sửa được sau khi gửi.
+      match /feedback/{id} {
+        allow read, delete: if isOwner(familyId);
+        allow create: if isMember(familyId) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['text', 'role', 'at', 'app', 'os', 'uid'])
+          && str(request.resource.data.text, 1000) && request.resource.data.text.size() >= 3
+          && request.resource.data.role in ['child', 'parent']
+          && str(request.resource.data.at, 40) && optStr(request.resource.data, 'app', 20) && optStr(request.resource.data, 'os', 40);
+      }
       // Nhịp "còn sống" của máy bố mẹ.
       match /heartbeats/{memberId} {
         allow read: if isMember(familyId);

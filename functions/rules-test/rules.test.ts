@@ -277,6 +277,18 @@ test('nhịp còn sống có cờ tắt thông báo; cài đặt có giờ nhắ
   await assertFails(updateDoc(doc(as('con'), 'families', FAM), { 'settings.lateMinutes': 1 }));
 });
 
+test('góp ý: người trong gia đình gửi được, chỉ chủ gia đình đọc, người ngoài không gửi được', async () => {
+  const FB = { text: 'Chữ màn hình thuốc hơi nhỏ', role: 'parent', at: '2027-01-02T01:00:00.000Z', app: '1.0.0', os: 'android 34' };
+  await assertSucceeds(setDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_1'), { ...FB, uid: 'bo' }));
+  await assertFails(setDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_2'), { ...FB, uid: 'con' }));
+  await assertFails(setDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_3'), { ...FB, uid: 'bo', text: 'x'.repeat(1001) }));
+  await assertFails(setDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_4'), { ...FB, uid: 'bo', sys: 140 }));
+  await assertFails(setDoc(doc(as('la'), 'families', FAM, 'feedback', 'la_1'), { ...FB, uid: 'la' }));
+  await assertFails(getDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_1')));
+  await assertSucceeds(getDoc(doc(as('con'), 'families', FAM, 'feedback', 'bo_1')));
+  await assertFails(setDoc(doc(as('bo'), 'families', FAM, 'feedback', 'bo_1'), { ...FB, uid: 'bo', text: 'sửa lại' }));
+});
+
 test('số huyết áp lấy từ máy đo: có nguồn, tên máy, nhịp tim không bắt buộc', async () => {
   const ref = doc(as('bo'), 'families', FAM, 'bpReadings', 'bo_2026-12-27T01:00:00.000Z');
   await assertSucceeds(setDoc(ref, { memberId: 'bo', at: '2026-12-27T01:00:00.000Z', sys: 132, dia: 85, src: 'device', dev: 'Omron HEM-7156T' }));

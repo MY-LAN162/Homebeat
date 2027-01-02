@@ -6,7 +6,9 @@ import { readDeviceData } from '../services/health';
 import { isDutyPush, onDutyName } from '../domain/duty';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
+import Constants from 'expo-constants';
+import { feedbackValid, FEEDBACK_MAX } from '../domain/support';
 import { checkCode, createPairing, type PairResult } from '../domain/pairing';
 import { consumeStock, logSlot, type DoseSlot } from '../domain/schedule';
 import { demoData } from '../domain/seed';
@@ -74,6 +76,8 @@ interface Store {
   /** Tạo mã cho máy mới của con (đổi điện thoại, thêm người nhà). Cần đã kết nối máy chủ. */
   newChildPairing: () => Promise<void>;
   /** Email đã liên kết để khôi phục khi đổi máy. */
+  /** Gửi góp ý cho An Tâm. 'offline' = máy chưa nối máy chủ (chưa gửi được). */
+  sendFeedback: (text: string) => Promise<'sent' | 'offline'>;
   linkedEmail: () => Promise<string | undefined>;
   linkEmail: (email: string, password: string) => Promise<void>;
   /** Máy mới: đăng nhập email đã liên kết, lấy lại gia đình. Trả về false nếu không thấy gia đình. */
@@ -398,6 +402,19 @@ export function StoreProvider({ children, sync = getFamilySync() }: { children: 
         if (!sync || !data.familyId || data.demo) throw new Error('Cần kết nối với máy chủ trước');
         const p = await sync.createPairingCode(data.familyId, '', 'child');
         update((d) => ({ ...d, childPairing: p }));
+      },
+      sendFeedback: async (text) => {
+        const t = text.trim().slice(0, FEEDBACK_MAX);
+        if (!feedbackValid(t)) throw new Error('Góp ý cần ít nhất vài chữ');
+        if (!sync || !data.familyId || data.demo) return 'offline';
+        await sync.sendFeedback(data.familyId, {
+          text: t,
+          role: data.role === 'parent' ? 'parent' : 'child',
+          at: new Date().toISOString(),
+          app: String(Constants.expoConfig?.version ?? '').slice(0, 20),
+          os: `${Platform.OS} ${Platform.Version}`.slice(0, 40),
+        });
+        return 'sent';
       },
       linkedEmail: async () => (sync ? sync.linkedEmail() : undefined),
       linkEmail: async (email, password) => {

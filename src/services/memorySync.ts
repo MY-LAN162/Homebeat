@@ -1,5 +1,6 @@
 // Máy chủ giả trong bộ nhớ, cùng giao diện FamilySync. Dùng cho kiểm thử
 // (mô phỏng hai máy: con và bố mẹ, dùng chung một "máy chủ").
+import type { Feedback } from '../domain/support';
 import { pickTokens } from '../domain/duty';
 import { createPairing, checkCode } from '../domain/pairing';
 import { COLLECTIONS, type CollectionName, type RemoteSnapshot, type SyncWrite } from '../domain/syncdiff';
@@ -29,6 +30,7 @@ export class MemoryServer {
   billing = new Map<string, Billing>();
   refCodes = new Map<string, string>();
   refUses = new Map<string, Map<string, ReferralUse>>();
+  feedback = new Map<string, (Feedback & { uid: string })[]>();
   reqListeners = new Map<string, Set<() => void>>();
 
   notifyRequests(familyId: string) {
@@ -149,10 +151,18 @@ export class MemorySync implements FamilySync {
     this.server.notifyRequests(familyId);
   }
 
+  async sendFeedback(familyId: string, f: Feedback) {
+    this.server.family(familyId, this.uid);
+    const list = this.server.feedback.get(familyId) ?? [];
+    list.push({ ...clone(f), uid: this.uid });
+    this.server.feedback.set(familyId, list);
+  }
+
   async deleteFamily(familyId: string) {
     const f = this.server.family(familyId, this.uid);
     if (f.owner !== this.uid) throw new Error('permission-denied');
     this.server.families.delete(familyId);
+    this.server.feedback.delete(familyId);
     for (const [c, p] of this.server.codes) if (p.familyId === familyId) this.server.codes.delete(c);
   }
 

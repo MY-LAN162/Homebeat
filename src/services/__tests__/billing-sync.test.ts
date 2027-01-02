@@ -27,4 +27,17 @@ describe('gói cước và giới thiệu qua máy chủ (bản giả trong bộ
     const uses = [...server.refUses.get(billA.refCode)!.values()];
     expect(discountPct(billA, uses, new Date('2027-01-15T00:00:00Z'))).toBe(5);
   });
+
+  it('góp ý gửi lên gia đình, người ngoài không gửi được, xóa gia đình thì xóa góp ý', async () => {
+    const server = new MemoryServer();
+    const a = new MemorySync(server, 'uid-a');
+    const x = new MemorySync(server, 'uid-x');
+    const fam = await a.createFamily();
+    const fb = { text: 'Chữ hơi nhỏ', role: 'child' as const, at: '2027-01-02T01:00:00.000Z' };
+    await a.sendFeedback(fam, fb);
+    await expect(x.sendFeedback(fam, fb)).rejects.toThrow();
+    expect(server.feedback.get(fam)).toEqual([{ ...fb, uid: 'uid-a' }]);
+    await a.deleteFamily(fam);
+    expect(server.feedback.has(fam)).toBe(false);
+  });
 });

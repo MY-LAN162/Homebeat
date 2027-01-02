@@ -5,6 +5,7 @@
 // - SyncEngine (src/services/syncEngine.ts) nối FamilySync với kho dữ liệu của app.
 //
 // Chưa điền cấu hình Firebase (.env) thì app chạy như trước: chỉ lưu trên máy.
+import type { Feedback } from '../domain/support';
 import type { RemoteSnapshot, SyncWrite } from '../domain/syncdiff';
 import type { Billing, ReferralUse } from '../domain/billing';
 import type { AlertSettings, AppData, Pairing, Role } from '../domain/types';
@@ -113,6 +114,8 @@ export interface FamilySync {
   refCodeExists(code: string): Promise<boolean>;
   /** Gia đình được giới thiệu vừa trả phí lần đầu: ghi một lượt cho gia đình đã giới thiệu. */
   recordReferralPaid(referrerCode: string, myCode: string, paidAt: string): Promise<void>;
+  /** Gửi góp ý cho An Tâm (families/{id}/feedback). */
+  sendFeedback(familyId: string, fb: Feedback): Promise<void>;
   /** Ghi thông tin máy này (vai trò, mã nhận thông báo). */
   registerDevice(familyId: string, info: DeviceInfo): Promise<void>;
   /**

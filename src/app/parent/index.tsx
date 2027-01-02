@@ -189,6 +189,7 @@ export default function ParentHome() {
       <Btn variant="secondary" size={20} height={60} label={`Aa  Đổi cỡ chữ (đang dùng: ${sizeLabel(m.textScale)})`} onPress={() => router.push('/parent/text-size')} />
       <Btn variant="secondary" size={20} height={60} label="🪪 Thẻ y tế (đưa người cấp cứu xem)" onPress={() => router.push('/parent/medical-card')} />
       <Btn variant="ghost" size={17} label="Xem lại hướng dẫn" onPress={() => router.push('/parent/guide')} />
+      <Btn variant="ghost" size={17} label="🙋 Cần giúp? Hỏi đáp và góp ý" onPress={() => router.push('/help')} />
       {!!data.familyId && !data.demo && (
         <Btn variant="ghost" size={17} label={`${m.self} đổi điện thoại? Bấm vào đây`} onPress={() => router.push('/parent/devices')} />
       )}

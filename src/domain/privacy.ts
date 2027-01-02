@@ -33,6 +33,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       'Ảnh viên thuốc do con chụp (thu nhỏ, lưu cùng thông tin thuốc để máy bố mẹ hiện khi đến giờ uống).',
       'Ảnh đơn thuốc: máy đọc chữ ngay trên điện thoại (Google ML Kit / Apple Vision), ảnh không được gửi lên máy chủ và không được lưu lại; chỉ lưu tên thuốc, giờ uống sau khi bạn kiểm tra.',
       'Số đo từ máy đo huyết áp / đồng hồ, chỉ khi bố mẹ tự bấm "Nối máy đo" trên máy của mình: An Tâm đọc huyết áp và nhịp tim trong Health Connect (Android) của 7 ngày gần nhất, kèm tên máy đo. Không đọc dữ liệu sức khỏe nào khác, không ghi gì vào Health Connect. Gỡ quyền bất cứ lúc nào trong Health Connect.',
+      'Góp ý bạn tự gửi trong mục Hỗ trợ: nội dung bạn viết, vai trò máy (con / bố mẹ), phiên bản app, loại hệ điều hành. Nhóm An Tâm đọc để sửa lỗi và làm app tốt hơn. Góp ý không kèm số đo, thuốc hay tên người trong gia đình (trừ khi bạn tự viết vào), bị xóa khi gia đình xóa dữ liệu.',
       'Vị trí của bố mẹ, chỉ khi bố mẹ bấm SOS.',
       'Lời nhắn con gửi bố mẹ (bằng chữ hoặc giọng nói tối đa 30 giây), câu trả lời bố mẹ bấm gửi lại, lúc bố mẹ bấm "Đã xem", và tên người con bấm "Đã thấy" khi bố mẹ bấm SOS. Lời nhắn chỉ người trong gia đình nghe / xem được.',
       'Lịch khám, câu hỏi cho bác sĩ. Lời bác sĩ đã ghi chỉ giữ trên máy ghi, trừ khi bạn bấm chia sẻ với cả nhà.',
